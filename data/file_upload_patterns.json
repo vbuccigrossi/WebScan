@@ -1,0 +1,350 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "File Upload Abuse (Python)",
+      "patterns": [
+        "request\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.save\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "open\\s*\\(\\s*['\"][^'\"]+['\"],\\s*['\"][wa][bt]?['\"]\\s*\\)\\.write\\s*\\(\\s*request\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.read\\s*\\(",
+        "shutil\\.copy\\s*\\(\\s*request\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.filename,\\s*['\"][^'\"]+['\"]",
+        "shutil\\.move\\s*\\(\\s*request\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.filename,\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unrestricted file uploads in Python can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.files",
+        "request\\.form",
+        "request\\.get_json"
+      ],
+      "sanitizers": [
+        "mimetypes\\.guess_type",
+        "\\.filename\\s*\\.endswith\\s*\\(\\s*\\(['\"][^'\"]+['\"]\\s*\\)",
+        "\\.content_type\\s*in\\s*\\['\"][^'\"]+['\"]",
+        "\\.filename\\s*=~\\s*/\\.[a-zA-Z]+$/\\s*"
+      ],
+      "file_extensions": [".py"]
+    },
+    {
+      "name": "File Upload Abuse (Django)",
+      "patterns": [
+        "request\\.FILES\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.save\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "FileSystemStorage\\s*\\(\\s*\\)\\.save\\s*\\(\\s*[^,]+,\\s*request\\.FILES\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]",
+        "ImageField\\s*\\(\\s*[^)]*upload_to=['\"][^'\"]+['\"]",
+        "FileField\\s*\\(\\s*[^)]*upload_to=['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unrestricted file uploads in Django can allow malicious files to be stored or executed",
+      "context": ["call_expression", "field_definition"],
+      "taint_sources": [
+        "request\\.FILES",
+        "request\\.POST"
+      ],
+      "sanitizers": [
+        "\\.content_type\\s*in\\s*\\['\"][^'\"]+['\"]",
+        "\\.name\\s*\\.endswith\\s*\\(\\s*\\(['\"][^'\"]+['\"]\\s*\\)",
+        "validators=\\[\\s*FileExtensionValidator\\s*\\(\\s*\\['\"][^'\"]+['\"]"
+      ],
+      "file_extensions": [".py"]
+    },
+    {
+      "name": "File Upload Abuse (Node.js)",
+      "patterns": [
+        "req\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.mv\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "fs\\.writeFile\\s*\\(\\s*['\"][^'\"]+['\"],\\s*req\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.buffer",
+        "fs\\.rename\\s*\\(\\s*req\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.path,\\s*['\"][^'\"]+['\"]",
+        "fs\\.move\\s*\\(\\s*req\\.files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.path,\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unrestricted file uploads in Node.js can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.files",
+        "req\\.body",
+        "req\\.query"
+      ],
+      "sanitizers": [
+        "\\.mimetype\\s*===\\s*['\"][^'\"]+['\"]",
+        "\\.name\\s*\\.match\\s*\\(\\s*/\\.[a-zA-Z]+$/\\s*\\)",
+        "\\.ext\\s*in\\s*\\['\"][^'\"]+['\"]"
+      ],
+      "file_extensions": [".js"]
+    },
+    {
+      "name": "File Upload Abuse (Ruby)",
+      "patterns": [
+        "params\\[:[^]]+\\]\\.write\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "File\\.open\\s*\\(\\s*['\"][^'\"]+['\"],\\s*['\"][wa][bt]?['\"]\\s*\\)\\.write\\s*\\(\\s*params\\[:[^]]+\\]\\.read",
+        "File\\.rename\\s*\\(\\s*params\\[:[^]]+\\]\\.path,\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unrestricted file uploads in Ruby can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "params\\[:[^]]+\\]",
+        "request\\.parameters"
+      ],
+      "sanitizers": [
+        "\\.content_type\\s*===\\s*['\"][^'\"]+['\"]",
+        "\\.original_filename\\s*=~\\s*/\\.[a-zA-Z]+$/\\s*"
+      ],
+      "file_extensions": [".rb"]
+    },
+    {
+      "name": "File Upload Abuse (Java)",
+      "patterns": [
+        "FileOutputStream\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.write\\s*\\(\\s*request\\.getPart\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.getInputStream",
+        "multipartFile\\.transferTo\\s*\\(\\s*new\\s*File\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)",
+        "FileUtils\\.copyInputStreamToFile\\s*\\(\\s*request\\.getPart\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.getInputStream,\\s*new\\s*File\\s*\\(\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unrestricted file uploads in Java can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.getPart\\s*\\(",
+        "request\\.getParameter\\s*\\(",
+        "@MultipartFile\\s*[^)]+\\s*MultipartFile\\s*[^,]+"
+      ],
+      "sanitizers": [
+        "\\.getContentType\\s*\\(\\s*\\)\\s*\\.equals\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "\\.getOriginalFilename\\s*\\(\\s*\\)\\s*\\.endsWith\\s*\\(\\s*['\"][^'\"]+['\"]"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "File Upload Abuse (PHP)",
+      "patterns": [
+        "move_uploaded_file\\s*\\(\\s*\\$_FILES\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\s*\\[\\s*['\"]tmp_name['\"]\\s*\\],\\s*['\"][^'\"]+['\"]",
+        "file_put_contents\\s*\\(\\s*['\"][^'\"]+['\"],\\s*file_get_contents\\s*\\(\\s*\\$_FILES\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\s*\\[\\s*['\"]tmp_name['\"]\\s*\\]",
+        "copy\\s*\\(\\s*\\$_FILES\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\s*\\[\\s*['\"]tmp_name['\"]\\s*\\],\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unrestricted file uploads in PHP can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_FILES",
+        "\\$_POST",
+        "\\$_GET"
+      ],
+      "sanitizers": [
+        "\\$_FILES\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\s*\\[\\s*['\"]type['\"]\\s*\\]\\s*===\\s*['\"][^'\"]+['\"]",
+        "\\$_FILES\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\s*\\[\\s*['\"]name['\"]\\s*\\]\\s*=~\\s*/\\.[a-zA-Z]+$/\\s*"
+      ],
+      "file_extensions": [".php"]
+    },
+    {
+      "name": "File Upload Abuse (Go)",
+      "patterns": [
+        "os\\.Create\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.Write\\s*\\(\\s*r\\.FormFile\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.Read",
+        "ioutil\\.WriteFile\\s*\\(\\s*['\"][^'\"]+['\"],\\s*r\\.FormFile\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.Read",
+        "os\\.Rename\\s*\\(\\s*r\\.FormFile\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.Filename,\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unrestricted file uploads in Go can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "r\\.FormFile\\s*\\(",
+        "r\\.MultipartForm",
+        "r\\.PostForm"
+      ],
+      "sanitizers": [
+        "\\.Header\\.Get\\s*\\(\\s*['\"]Content-Type['\"]\\s*\\)\\s*==\\s*['\"][^'\"]+['\"]",
+        "\\.Filename\\s*=~\\s*/\\.[a-zA-Z]+$/\\s*"
+      ],
+      "file_extensions": [".go"]
+    },
+    {
+      "name": "File Upload Abuse (C#)",
+      "patterns": [
+        "FileStream\\s*\\(\\s*['\"][^'\"]+['\"],\\s*FileMode\\.Create\\s*\\)\\.Write\\s*\\(\\s*Request\\.Files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.Read",
+        "Request\\.Form\\s*\\.Files\\s*\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.CopyTo\\s*\\(\\s*File\\.Create\\s*\\(\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unrestricted file uploads in C# can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "Request\\.Files",
+        "Request\\.Form\\s*\\.Files",
+        "Request\\.QueryString"
+      ],
+      "sanitizers": [
+        "\\.ContentType\\s*==\\s*['\"][^'\"]+['\"]",
+        "\\.FileName\\s*\\.EndsWith\\s*\\(\\s*['\"][^'\"]+['\"]"
+      ],
+      "file_extensions": [".cs"]
+    },
+    {
+      "name": "File Upload Abuse (Laravel)",
+      "patterns": [
+        "request\\s*\\(\\s*\\)->file\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)->store\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "Storage::put\\s*\\(\\s*['\"][^'\"]+['\"],\\s*request\\s*\\(\\s*\\)->file\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)",
+        "request\\s*\\(\\s*\\)->file\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)->move\\s*\\(\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unrestricted file uploads in Laravel can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\s*\\(\\s*\\)->file\\s*\\(",
+        "request\\s*\\(\\s*\\)->allFiles\\s*\\(",
+        "request\\s*\\(\\s*\\)->header\\s*\\("
+      ],
+      "sanitizers": [
+        "\\.getMimeType\\s*\\(\\s*\\)\\s*===\\s*['\"][^'\"]+['\"]",
+        "\\.extension\\s*\\(\\s*\\)\\s*in\\s*\\['\"][^'\"]+['\"]",
+        "\\.validate\\s*\\(\\s*\\['\"][^'\"]+['\"]\\s*=>\\s*['\"]mimes:[^'\"]+['\"]"
+      ],
+      "file_extensions": [".php", ".blade.php"]
+    },
+    {
+      "name": "File Upload Abuse (Spring)",
+      "patterns": [
+        "multipartFile\\.transferTo\\s*\\(\\s*new\\s*File\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)",
+        "Files\\.write\\s*\\(\\s*Paths\\.get\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\),\\s*multipartFile\\.getBytes"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unrestricted file uploads in Spring can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "@MultipartFile\\s*[^)]+\\s*MultipartFile\\s*[^,]+",
+        "request\\.getPart\\s*\\(",
+        "@RequestHeader\\s*[^)]+\\s*String\\s*[^,]+"
+      ],
+      "sanitizers": [
+        "\\.getContentType\\s*\\(\\s*\\)\\s*\\.equals\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "\\.getOriginalFilename\\s*\\(\\s*\\)\\s*\\.endsWith\\s*\\(\\s*['\"][^'\"]+['\"]"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "File Upload Unsafe Storage",
+      "patterns": [
+        "(?i)['\"](uploads|public|static|www|web|app)/[^'\"]+\\.(php|jsp|asp|aspx|exe)['\"]",
+        "(?i)['\"]/[^'\"]+\\.(php|jsp|asp|aspx|exe)['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Storing uploaded files in web-accessible or executable directories can allow execution of malicious files",
+      "context": ["string_literal"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php"]
+    },
+    {
+      "name": "File Upload Abuse (Apache Commons FileUpload)",
+      "patterns": [
+        "FileItem\\.write\\s*\\(\\s*new\\s*File\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)",
+        "FileItem\\.getInputStream\\s*\\(\\s*\\)\\.read\\s*\\(\\s*[^)]+\\s*\\)\\.write\\s*\\(\\s*new\\s*File\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "DiskFileItemFactory\\.createItem\\s*\\(\\s*[^)]+\\s*\\)\\.write\\s*\\(\\s*new\\s*File\\s*\\(\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unrestricted file uploads using Apache Commons FileUpload can allow malicious files to be stored or executed",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "FileItemFactory\\.createItem\\s*\\(",
+        "ServletFileUpload\\.parseRequest\\s*\\(",
+        "request\\.getParameter\\s*\\("
+      ],
+      "sanitizers": [
+        "\\.getContentType\\s*\\(\\s*\\)\\s*\\.equals\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "\\.getName\\s*\\(\\s*\\)\\s*\\.endsWith\\s*\\(\\s*['\"][^'\"]+['\"]",
+        "FileUploadBase\\.setFileSizeMax\\s*\\(\\s*\\d+\\s*\\)"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "File Upload Directory Traversal",
+      "patterns": [
+        "['\"][^'\"]*(\\.\\./|\\.\\.\\\\|/)['\"][^'\"]*request\\.(files|FILES|FormFile|Form|FormValue|MultipartForm|Parameters|Query|QueryString|PostForm|Header|Parameters|Part)",
+        "['\"][^'\"]*(\\.\\./|\\.\\.\\\\|/)['\"][^'\"]*params\\[:[^]]+\\]",
+        "['\"][^'\"]*(\\.\\./|\\.\\.\\\\|/)['\"][^'\"]*\\$_FILES",
+        "['\"][^'\"]*(\\.\\./|\\.\\.\\\\|/)['\"][^'\"]*@MultipartFile",
+        "['\"][^'\"]*(\\.\\./|\\.\\.\\\\|/)['\"][^'\"]*@RequestParam",
+        "['\"][^'\"]*(\\.\\./|\\.\\.\\\\|/)['\"][^'\"]*@RequestHeader",
+        "['\"][^'\"]*(\\.\\./|\\.\\.\\\\|/)['\"][^'\"]*ServletFileUpload"
+      ],
+      "severity": "Critical",
+      "confidence": 0.95,
+      "description": "File uploads with directory traversal patterns can allow access to unintended directories",
+      "context": ["string_literal", "call_expression"],
+      "taint_sources": [
+        "request\\.files",
+        "request\\.FILES",
+        "req\\.files",
+        "params\\[:[^]]+\\]",
+        "\\$_FILES",
+        "r\\.FormFile\\s*\\(",
+        "Request\\.Files",
+        "Request\\.Form\\s*\\.Files",
+        "request\\s*\\(\\s*\\)->file\\s*\\(",
+        "@MultipartFile\\s*[^)]+\\s*MultipartFile\\s*[^,]+",
+        "ServletFileUpload\\.parseRequest\\s*\\(",
+        "request\\.getParameter\\s*\\(",
+        "request\\s*\\(\\s*\\)->header\\s*\\(",
+        "@RequestParam\\s*[^)]+\\s*String\\s*[^,]+",
+        "@RequestHeader\\s*[^)]+\\s*String\\s*[^,]+"
+      ],
+      "sanitizers": [
+        "\\.replaceAll\\s*\\(\\s*['\"]\\.\\./['\"],\\s*['\"]['\"]\\s*\\)",
+        "\\.replace\\s*\\(\\s*['\"]\\.\\.['\"],\\s*['\"]['\"]\\s*\\)",
+        "sanitizePath\\s*\\(",
+        "Path\\.normalize\\s*\\(",
+        "Paths\\.get\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.normalize\\s*\\("
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php"]
+    },
+    {
+      "name": "File Upload File Overwrite",
+      "patterns": [
+        "(?i)['\"](config|settings|web|app|src|WEB-INF)/[^'\"]+['\"]",
+        "(?i)['\"][^'\"]*(config\\.php|web\\.config|app\\.config|settings\\.json|\\.htaccess|\\.env)['\"]"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "File uploads that could overwrite critical configuration files can lead to system compromise",
+      "context": ["string_literal"],
+      "taint_sources": [
+        "request\\.files",
+        "request\\.FILES",
+        "req\\.files",
+        "params\\[:[^]]+\\]",
+        "\\$_FILES",
+        "r\\.FormFile\\s*\\(",
+        "Request\\.Files",
+        "Request\\.Form\\s*\\.Files",
+        "request\\s*\\(\\s*\\)->file\\s*\\(",
+        "@MultipartFile\\s*[^)]+\\s*MultipartFile\\s*[^,]+",
+        "ServletFileUpload\\.parseRequest\\s*\\("
+      ],
+      "sanitizers": [
+        "File\\.exists\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)",
+        "os\\.path\\.exists\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)",
+        "fs\\.existsSync\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)",
+        "File\\.createNewFile\\s*\\(\\s*\\)"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec)",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "<!--[\\s\\S]*?-->",
+    "(?i)\\.test\\.(py|js|rb|java|php|go|cs|blade\\.php)",
+    "(?i)\\.spec\\.(py|js|rb|java|php|go|cs|blade\\.php)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)['\"][^'\"]+\\.(jpg|jpeg|png|gif|pdf|doc|docx|txt|csv)['\"]"
+  ]
+}

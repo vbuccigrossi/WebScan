@@ -1,0 +1,197 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "Weak Password Policy",
+      "patterns": [
+        "<input[^>]*type=['\"]password['\"][^>]*>(?![^<]*minlength=['\"]\\d+['\"])",
+        "(?:password|pass|pwd)\\s*=\\s*['\"][^'\"]{1,6}['\"]",
+        "(?:create_user|User\\.create|User\\.new|setPassword|password\\s*=).*(?:password|pass|pwd)\\s*=\\s*['\"][^'\"]{1,6}['\"]",
+        "(?:create_user|User\\.create|User\\.new|setPassword|password\\s*=).*\\b(?:password|pass|pwd)\\b(?![^;]*\\b(?:length|size|complexity|regex|pattern)\\b)",
+        "(?:password|pass|pwd)\\s*=\\s*[^;]*;\\s*(?![^;]*\\b(?:match|test|validate|regex)\\s*\\(['\"][^'\"]*[A-Z].*['\"]\\))"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "Weak password policies may allow easily guessable passwords, risking account compromise",
+      "context": ["html_form", "server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "minlength=['\"]\\d+['\"]",
+        "\\bmatch\\s*\\(['\"][^'\"]*[A-Z].*['\"]\\)",
+        "\\btest\\s*\\(['\"][^'\"]*[A-Z].*['\"]\\)",
+        "\\bregex\\s*\\(['\"][^'\"]*[A-Z].*['\"]\\)"
+      ],
+      "file_extensions": [".html", ".php", ".blade.php", ".erb", ".jsp", ".cshtml", ".py", ".js", ".rb", ".java", ".go", ".cs"]
+    },
+    {
+      "name": "Insecure Session Cookie",
+      "patterns": [
+        "Set-Cookie:\\s*[^;]*;(?![^;]*HttpOnly)",
+        "Set-Cookie:\\s*[^;]*;(?![^;]*Secure)",
+        "Set-Cookie:\\s*[^;]*;(?![^;]*SameSite=(Strict|Lax))",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set|Set-Cookie)\\s*\\(\\s*['\"]Set-Cookie['\"],\\s*['\"][^'\"]*;(?![^'\"]*HttpOnly)[^'\"]*['\"]\\s*\\)",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set|Set-Cookie)\\s*\\(\\s*['\"]Set-Cookie['\"],\\s*['\"][^'\"]*;(?![^'\"]*Secure)[^'\"]*['\"]\\s*\\)",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set|Set-Cookie)\\s*\\(\\s*['\"]Set-Cookie['\"],\\s*['\"][^'\"]*;(?![^'\"]*SameSite=(Strict|Lax))[^'\"]*['\"]\\s*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.95,
+      "description": "Insecure session cookies may allow session hijacking or XSS-based theft",
+      "context": ["http_header", "server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "HttpOnly",
+        "Secure",
+        "SameSite=(Strict|Lax)"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Insecure Session Expiration",
+      "patterns": [
+        "Set-Cookie:\\s*[^;]*;(?![^;]*Max-Age=\\d+)",
+        "Set-Cookie:\\s*[^;]*;.*Max-Age=\\d{7,}",
+        "(?:session\\.|SESSION_|session_cookie_age\\s*=\\s*|Max-Age\\s*=\\s*|expires\\s*=\\s*)\\d{7,}",
+        "(?:session\\.|SESSION_|session_cookie_age\\s*=\\s*|Max-Age\\s*=\\s*|expires\\s*=\\s*)0",
+        "session_cookie_age\\s*=\\s*False"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Insecure session expiration may allow prolonged unauthorized access",
+      "context": ["http_header", "server_side", "config_file"],
+      "taint_sources": [],
+      "sanitizers": [
+        "Max-Age=\\d{1,6}"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".yml", ".yaml"]
+    },
+    {
+      "name": "Session Fixation Vulnerability",
+      "patterns": [
+        "(?:session_start|session\\.|req\\.session|Session\\.).*(?:login|authenticate|sign_in)(?![^;]*session_regenerate_id|session_destroy|invalidate)",
+        "(?:app\\.post|route\\(['\"]/login['\"]\\)|get\\(['\"]/login['\"]\\)).*(?:session\\.|req\\.session)(?![^;]*session_regenerate_id|session_destroy|invalidate)"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "Lack of session ID regeneration after login may allow session fixation attacks",
+      "context": ["server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "session_regenerate_id\\(",
+        "session_destroy\\(",
+        "invalidate\\("
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Insecure Password Reset",
+      "patterns": [
+        "(?:generateToken|resetToken|passwordReset|token\\s*=\\s*).*(?:rand\\(|mt_rand\\(|Math\\.random\\(|uuid\\s*\\(\\s*\\)|time\\s*\\(\\s*\\))",
+        "(?:app\\.post|route\\(['\"]/reset-password['\"]\\)|get\\(['\"]/reset-password['\"]\\)).*(?:token\\s*=\\s*[^;]*;)(?![^;]*expires)",
+        "(?:Password::reset|resetPassword|passwordReset).*(?:token\\s*=\\s*[^;]*;)(?![^;]*validate|check|verify)",
+        "(?:password_reset_token|reset_token)\\s*=\\s*['\"][^'\"]{1,8}['\"]"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "Insecure password reset mechanisms may allow unauthorized account access",
+      "context": ["server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "random_bytes\\(",
+        "openssl_random_pseudo_bytes\\(",
+        "crypto\\.randomBytes\\(",
+        "SecureRandom\\.",
+        "expires\\s*=\\s*",
+        "validate\\s*\\(",
+        "check\\s*\\(",
+        "verify\\s*\\("
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Insecure OAuth Configuration",
+      "patterns": [
+        "(?:oauth|OAuth|auth\\.).*redirect_uri\\s*=\\s*['\"](?:\\*|http://|https?://[^'\"]*\\*)['\"]",
+        "(?:oauth|OAuth|auth\\.).*(?:authorize|login|redirect)(?![^;]*state\\s*=)",
+        "(?:client_secret|oauth_secret|clientSecret)\\s*=\\s*['\"][^'\"]+['\"]",
+        "(?:Authorization|authorization):\\s*Bearer\\s*[^\\s]+(?![^;]*state\\s*=)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Insecure OAuth configurations may allow CSRF, unauthorized redirects, or secret exposure",
+      "context": ["server_side", "http_header", "config_file"],
+      "taint_sources": [],
+      "sanitizers": [
+        "state\\s*=\\s*['\"][^'\"]+['\"]",
+        "redirect_uri\\s*=\\s*['\"]https://[\\w.-]+\\.[\\w]{2,}/[^'\"]*['\"]"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".yml", ".yaml"]
+    },
+    {
+      "name": "Insecure JWT Configuration",
+      "patterns": [
+        "(?:jwt\\.sign|signToken|Jwt\\.).*alg\\s*:\\s*['\"](?:none|HS256)['\"]",
+        "(?:jwt\\.sign|signToken|Jwt\\.).*(?:secret\\s*:\\s*['\"][^'\"]{1,8}['\"]|secret\\s*:\\s*['\"][^'\"]*['\"])",
+        "(?:jwt\\.verify|verifyToken|Jwt\\.).*(?![^;]*exp\\s*:\\s*)",
+        "(?:jwt_secret|JWT_SECRET|jwt_key)\\s*=\\s*['\"][^'\"]+['\"]",
+        "(?:Authorization|authorization):\\s*Bearer\\s*[^\\s]+.*alg\\s*:\\s*['\"](?:none|HS256)['\"]"
+      ],
+      "severity": "Critical",
+      "confidence": 0.95,
+      "description": "Insecure JWT configurations may allow token forging or unauthorized access",
+      "context": ["server_side", "http_header", "config_file"],
+      "taint_sources": [],
+      "sanitizers": [
+        "alg\\s*:\\s*['\"]RS256['\"]",
+        "exp\\s*:\\s*",
+        "iss\\s*:\\s*"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".yml", ".yaml"]
+    },
+    {
+      "name": "Framework-Specific Authentication Misconfiguration",
+      "patterns": [
+        "SESSION_COOKIE_HTTPONLY\\s*=\\s*False",
+        "SESSION_COOKIE_SECURE\\s*=\\s*False",
+        "session\\['secure'\\]\\s*=\\s*false", 
+        "session\\['http_only'\\]\\s*=\\s*false", 
+        "protect_from_forgery\\s*with:\\s*:null_session",
+        "session\\s*:\\s*\\{[^}]*httpOnly:\\s*false[^}]*\\}",
+        "security\\.session\\.httpOnly\\s*=\\s*false", 
+        "FormsAuthentication\\.RequireSsl\\s*=\\s*false", 
+        "password_reset_timeout\\s*=\\s*0",
+        "PASSWORD_RESET_EXPIRE\\s*=\\s*0", 
+        "security\\.oauth2\\..*redirect-uri\\s*=\\s*['\"](?:\\*|http://)[^'\"]*['\"]" 
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Framework-specific misconfigurations may weaken authentication or session security",
+      "context": ["config_file", "server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "SESSION_COOKIE_HTTPONLY\\s*=\\s*True",
+        "SESSION_COOKIE_SECURE\\s*=\\s*True",
+        "session\\['secure'\\]\\s*=\\s*true",
+        "session\\['http_only'\\]\\s*=\\s*true",
+        "security\\.session\\.httpOnly\\s*=\\s*true",
+        "FormsAuthentication\\.RequireSsl\\s*=\\s*true",
+        "password_reset_timeout\\s*=\\s*\\d+",
+        "PASSWORD_RESET_EXPIRE\\s*=\\s*\\d+",
+        "security\\.oauth2\\..*redirect-uri\\s*=\\s*['\"]https://[\\w.-]+\\.[\\w]{2,}/[^'\"]*['\"]"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".yml", ".yaml"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec|docs|documentation)",
+    "<!--[\\s\\S]*?-->",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "(?i)\\.test\\.(html|php|blade\\.php|erb|jsp|cshtml|py|js|rb|java|go|cs|config|yml|yaml)",
+    "(?i)\\.spec\\.(html|php|blade\\.php|erb|jsp|cshtml|py|js|rb|java|go|cs|config|yml|yaml)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)localhost",
+    "(?i)127\\.0\\.0\\.1"
+  ]
+}

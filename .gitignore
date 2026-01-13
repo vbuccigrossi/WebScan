@@ -1,0 +1,42 @@
+# Authentication configurations (prevent credential leaks)
+auth_config.json
+
+# Scanner output
+cloned_site/
+vuln_report.json
+*.json.bak
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Claude Code files
+.claude/
+CLAUDE.md
+CLAUDE.local.md

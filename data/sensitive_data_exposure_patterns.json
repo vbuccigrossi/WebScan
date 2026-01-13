@@ -1,0 +1,109 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "Exposed Email Address",
+      "patterns": [
+        "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b(?<!test@example\\.com|example@domain\\.com|user@example\\.org)",
+        "<[^>]*\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b[^>]*>",
+        "(?:var|let|const|echo|\\$\\{|<%=|{{)\\s*[A-Za-z0-9_]+\\s*=\\s*['\"][A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Exposed email addresses may lead to phishing or privacy violations",
+      "context": ["string_literal", "html_content", "html_attribute"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".js", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Exposed Phone Number",
+      "patterns": [
+        "\\b(?:\\+?1[-\\s]?)?(?:\\(\\d{3}\\)|\\d{3})[-\\s]?\\d{3}[-\\s]?\\d{4}\\b(?<!555-555-5555|123-456-7890)",
+        "<[^>]*\\b(?:\\+?1[-\\s]?)?(?:\\(\\d{3}\\)|\\d{3})[-\\s]?\\d{3}[-\\s]?\\d{4}\\b[^>]*>",
+        "(?:var|let|const|echo|\\$\\{|<%=|{{)\\s*[A-Za-z0-9_]+\\s*=\\s*['\"](?:\\+?1[-\\s]?)?(?:\\(\\d{3}\\)|\\d{3})[-\\s]?\\d{3}[-\\s]?\\d{4}\\b['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Exposed phone numbers may lead to privacy violations or targeted attacks",
+      "context": ["string_literal", "html_content", "html_attribute"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".js", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Exposed Name",
+      "patterns": [
+        "\\b[A-Z][a-z]+\\s[A-Z][a-z]+\\b(?<!John\\sDoe|Jane\\sSmith)",
+        "<[^>]*\\b[A-Z][a-z]+\\s[A-Z][a-z]+\\b[^>]*>",
+        "(?:var|let|const|echo|\\$\\{|<%=|{{)\\s*[A-Za-z0-9_]+\\s*=\\s*['\"][A-Z][a-z]+\\s[A-Z][a-z]+\\b['\"]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.8,
+      "description": "Exposed full names may contribute to identity theft when combined with other PII",
+      "context": ["string_literal", "html_content", "html_attribute"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".js", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Exposed Address",
+      "patterns": [
+        "\\b\\d{1,5}\\s[A-Za-z0-9\\s]+,\\s[A-Za-z\\s]+,\\s[A-Z]{2}\\s\\d{5}\\b",
+        "<[^>]*\\b\\d{1,5}\\s[A-Za-z0-9\\s]+,\\s[A-Za-z\\s]+,\\s[A-Z]{2}\\s\\d{5}\\b[^>]*>",
+        "(?:var|let|const|echo|\\$\\{|<%=|{{)\\s*[A-Za-z0-9_]+\\s*=\\s*['\"]\\d{1,5}\\s[A-Za-z0-9\\s]+,\\s[A-Za-z\\s]+,\\s[A-Z]{2}\\s\\d{5}\\b['\"]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Exposed addresses may contribute to identity theft or physical targeting",
+      "context": ["string_literal", "html_content", "html_attribute"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".js", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Exposed Credit Card Number",
+      "patterns": [
+        "\\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\\b",
+        "<[^>]*\\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\\b[^>]*>",
+        "(?:var|let|const|echo|\\$\\{|<%=|{{)\\s*[A-Za-z0-9_]+\\s*=\\s*['\"](?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\\b['\"]"
+      ],
+      "severity": "Critical",
+      "confidence": 0.95,
+      "description": "Exposed credit card numbers can lead to financial fraud",
+      "context": ["string_literal", "html_content", "html_attribute"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".js", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Exposed Social Security Number",
+      "patterns": [
+        "\\b\\d{3}-\\d{2}-\\d{4}\\b(?<!123-45-6789|111-11-1111)",
+        "<[^>]*\\b\\d{3}-\\d{2}-\\d{4}\\b[^>]*>",
+        "(?:var|let|const|echo|\\$\\{|<%=|{{)\\s*[A-Za-z0-9_]+\\s*=\\s*['\"]\\d{3}-\\d{2}-\\d{4}\\b['\"]"
+      ],
+      "severity": "Critical",
+      "confidence": 0.95,
+      "description": "Exposed SSNs can lead to severe identity theft and privacy violations",
+      "context": ["string_literal", "html_content", "html_attribute"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".js", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec|docs|documentation)",
+    "<!--[\\s\\S]*?-->",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "(?i)\\.test\\.(html|js|php|blade\\.php|erb|jsp|cshtml)",
+    "(?i)\\.spec\\.(html|js|php|blade\\.php|erb|jsp|cshtml)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)(info|support|contact|admin|sales|help)@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+    "(?i)1-800-\\d{3}-\\d{4}",
+    "(?i)123 Main St, Example City, EX 12345"
+  ]
+}

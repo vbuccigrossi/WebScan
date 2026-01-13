@@ -1,0 +1,421 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "SQL Injection",
+      "patterns": [
+        "mysql_query\\s*\\(\\s*['\"][^'\"]*\\$\\{?[_a-zA-Z0-9]+\\}?[^'\"]*['\"]",
+        "mysqli_query\\s*\\(\\s*[^,]+,\\s*['\"][^'\"]*\\$\\{?[_a-zA-Z0-9]+\\}?[^'\"]*['\"]",
+        "\\$pdo->query\\s*\\(\\s*['\"][^'\"]*\\$\\{?[_a-zA-Z0-9]+\\}?[^'\"]*['\"]",
+        "\\$pdo->exec\\s*\\(\\s*['\"][^'\"]*\\$\\{?[_a-zA-Z0-9]+\\}?[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in SQL queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "mysql_real_escape_string",
+        "mysqli_real_escape_string",
+        "\\$pdo->prepare",
+        "DB::prepare",
+        "escape\\s*\\("
+      ]
+    },
+    {
+      "name": "Cross-Site Scripting (XSS)",
+      "patterns": [
+        "echo\\s+[^;]*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "print\\s+[^;]*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "printf\\s*\\(\\s*[^,]+,\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "\\$\\{?[_a-zA-Z0-9]+\\}?\\s*\\."
+      ],
+      "severity": "Medium",
+      "confidence": 0.8,
+      "description": "Unescaped output of user input can lead to XSS",
+      "context": ["output"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "htmlspecialchars",
+        "htmlentities",
+        "esc_html",
+        "sanitize_text_field",
+        "filter_var\\s*\\(\\s*[^,]+,\\s*FILTER_SANITIZE"
+      ]
+    },
+    {
+      "name": "Insecure File Handling",
+      "patterns": [
+        "include\\s+\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "require\\s+\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "include_once\\s+\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "require_once\\s+\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "file_get_contents\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "fopen\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "readfile\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "User-controlled file paths can lead to file inclusion or disclosure",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "realpath",
+        "basename",
+        "filter_var\\s*\\(\\s*[^,]+,\\s*FILTER_SANITIZE"
+      ]
+    },
+    {
+      "name": "Code Injection",
+      "patterns": [
+        "eval\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "create_function\\s*\\(\\s*[^,]+,\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "preg_replace\\s*\\(\\s*['\"]/[^/]+/e['\"],\\s*\\$\\{?[_a-zA-Z0-9]+\\}?"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Dynamic code execution with user input can lead to arbitrary code injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": []
+    },
+    {
+      "name": "Insecure Deserialization",
+      "patterns": [
+        "unserialize\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Deserializing user-controlled data can lead to object injection or code execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "filter_var\\s*\\(\\s*[^,]+,\\s*FILTER_SANITIZE"
+      ]
+    },
+    {
+      "name": "Session Fixation",
+      "patterns": [
+        "session_id\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "session_start\\s*\\(\\s*\\)[^;]*\\$\\{?[_a-zA-Z0-9]+\\}?=\\s*\\$_SESSION"
+      ],
+      "severity": "Medium",
+      "confidence": 0.75,
+      "description": "Using user-controlled session IDs can enable session fixation attacks",
+      "context": ["call_expression", "assignment"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "session_regenerate_id"
+      ]
+    },
+    {
+      "name": "Insecure Redirect",
+      "patterns": [
+        "header\\s*\\(\\s*['\"]Location:\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "wp_redirect\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?"
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "Unvalidated redirects can lead to phishing or XSS via open redirects",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "filter_var\\s*\\(\\s*[^,]+,\\s*FILTER_VALIDATE_URL",
+        "esc_url"
+      ]
+    },
+    {
+      "name": "Command Injection",
+      "patterns": [
+        "exec\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "system\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "shell_exec\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "passthru\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Executing OS commands with user input can lead to command injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "escapeshellarg",
+        "escapeshellcmd"
+      ]
+    },
+    {
+      "name": "Sensitive Data Exposure",
+      "patterns": [
+        "echo\\s+\\$\\{?[_a-zA-Z0-9]+\\}?.*(password|secret|key|token)",
+        "print_r\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "['\"][A-Za-z0-9_\\-]{32,}['\"]\\s*[,)]",
+        "['\"]AKIA[0-9A-Z]{16}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Exposing sensitive data like passwords or API keys can lead to unauthorized access",
+      "context": ["output", "literal"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "\\$_REQUEST",
+        "\\$_COOKIE",
+        "\\$argv",
+        "\\$input"
+      ],
+      "sanitizers": [
+        "hash_hmac",
+        "password_hash"
+      ]
+    },
+    {
+      "name": "Weak Password Hashing",
+      "patterns": [
+        "\\b(md5|sha1|crc32)\\s*\\(",
+        "crypt\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?\\s*(?:,[^)]*)?\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "MD5/SHA-1/CRC32 or unsalted crypt() are obsolete and vulnerable to rainbow-table attacks",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "password_hash",
+        "sodium_crypto_pwhash",
+        "hash_hmac\\s*\\(\\s*['\"]sha(256|384|512)['\"]"
+      ]
+    },
+    {
+      "name": "Insecure Randomness",
+      "patterns": [
+        "\\brand\\s*\\(",
+        "\\bmt_rand\\s*\\(",
+        "\\buniqid\\s*\\("
+      ],
+      "severity": "Medium",
+      "confidence": 0.6,
+      "description": "rand(), mt_rand(), uniqid() are not cryptographically secure; use random_bytes() / random_int()",
+      "context": ["call_expression"]
+    },
+    {
+      "name": "XML External Entity (XXE)",
+      "patterns": [
+        "simplexml_load_(string|file)\\s*\\(",
+        "XMLReader\\s*->\\s*open\\s*\\(",
+        "DOMDocument\\s*->\\s*load(XML)?\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Parsing attacker-controlled XML with external entities enabled can disclose files or SSRF",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE", "\\$argv", "\\$input"
+      ],
+      "sanitizers": [
+        "libxml_disable_entity_loader\\s*\\(\\s*true\\s*\\)",
+        "LIBXML_NOENT",
+        "LIBXML_NONET"
+      ]
+    },
+    {
+      "name": "Server-Side Request Forgery (SSRF)",
+      "patterns": [
+        "curl_init\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "file_get_contents\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?\\s*\\)",
+        "fopen\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?\\s*,"
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "Fetching user-supplied URLs can let attackers hit internal services",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE", "\\$argv", "\\$input"
+      ],
+      "sanitizers": [
+        "filter_var\\s*\\(\\s*[^,]+,\\s*FILTER_VALIDATE_URL"
+      ]
+    },
+    {
+      "name": "Back-Tick Command Execution",
+      "patterns": [
+        "`[^`]*\\$\\{?[_a-zA-Z0-9]+\\}?[^`]*`"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Back-tick operator executes shell commands; user input here is instant RCE",
+      "context": ["literal"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE", "\\$argv", "\\$input"
+      ],
+      "sanitizers": [
+        "escapeshellarg", "escapeshellcmd"
+      ]
+    },
+    {
+      "name": "popen / proc_open Injection",
+      "patterns": [
+        "popen\\s*\\(",
+        "proc_open\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "popen()/proc_open() with uncontrolled args leads to OS command execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE", "\\$argv", "\\$input"
+      ],
+      "sanitizers": [
+        "escapeshellarg", "escapeshellcmd"
+      ]
+    },
+    {
+      "name": "LDAP Injection",
+      "patterns": [
+        "ldap_(?:search|compare|list|read|delete|add|modify|rename)\\s*\\([^,]+,\\s*\\$\\{?[_a-zA-Z0-9]+\\}?"
+      ],
+      "severity": "Medium",
+      "confidence": 0.75,
+      "description": "Unsanitised LDAP filters can give attackers arbitrary directory reads",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE", "\\$argv", "\\$input"
+      ],
+      "sanitizers": [
+        "ldap_escape"
+      ]
+    },
+    {
+      "name": "HTTP Header Injection / Response Splitting",
+      "patterns": [
+        "header\\s*\\(\\s*\\$\\{?[_a-zA-Z0-9]+\\}?",
+        "header\\s*\\(\\s*['\"][^'\"]*\\$\\{?[_a-zA-Z0-9]+\\}?[^'\"]*['\"]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.75,
+      "description": "User-controlled data in header() can inject CRLF and set arbitrary headers",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE", "\\$argv", "\\$input"
+      ],
+      "sanitizers": [
+        "rawurlencode", "urlencode", "filter_var\\s*\\(\\s*[^,]+,\\s*FILTER_SANITIZE"
+      ]
+    },
+    {
+      "name": "Email Header Injection",
+      "patterns": [
+        "mail\\s*\\([^,]+,[^,]+,[^,]*,\\s*\\$\\{?[_a-zA-Z0-9]+\\}?"
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "Attacker-supplied mail() headers permit spam relay and account takeover",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE", "\\$argv", "\\$input"
+      ],
+      "sanitizers": [
+        "filter_var\\s*\\(\\s*[^,]+,\\s*FILTER_SANITIZE_EMAIL"
+      ]
+    },
+    {
+      "name": "Variable Poisoning via extract()",
+      "patterns": [
+        "extract\\s*\\(\\s*\\$_(GET|POST|REQUEST|COOKIE)"
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "extract() on superglobals lets attackers override critical variables",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "\\$_GET", "\\$_POST", "\\$_REQUEST", "\\$_COOKIE"
+      ],
+      "sanitizers": []
+    },
+    {
+      "name": "Insecure Cookie Flags",
+      "patterns": [
+        "setcookie\\s*\\([^,]+,[^,]*,[^,)]*\\)",
+        "setcookie\\s*\\([^,]+,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*false"
+      ],
+      "severity": "Medium",
+      "confidence": 0.65,
+      "description": "Cookies set without Secure and HttpOnly flags can be stolen via XSS or MITM",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": []
+    }
+  ],
+
+  "exclusions": [
+    "(?i)(example|test|dummy|fake)",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "<\\?php\\s*\\$[^=]+=['\"][^'\"]*['\"];",
+    "(?i)\\.test\\.php",
+    "(?i)\\.spec\\.php",
+    "(?i)tests/",
+    "(?i)vendor/",
+    "(?i)node_modules/",
+    "(?i)echo\\s+htmlspecialchars\\s*\\(",
+    "(?i)print\\s+htmlspecialchars\\s*\\(",
+    "(?i)password_hash\\s*\\(",
+    "(?i)random_bytes\\s*\\(",
+    "(?i)random_int\\s*\\("
+  ]
+}
+

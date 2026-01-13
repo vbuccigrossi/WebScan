@@ -1,0 +1,6 @@
+{
+  "username": "user@example.com",
+  "password": "securepassword123",
+  "login_url": "http://example.com/login",
+  "token": null
+}

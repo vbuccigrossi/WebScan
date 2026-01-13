@@ -1,0 +1,122 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "XSS: Unescaped HTML Output",
+      "patterns": [
+        "<[^>]*\\b(?:\\$_GET|\\$_POST|\\$_REQUEST|request\\.getParameter|req\\.(query|body|params)|params\\.|\\$\\w+|@\\w+)\\['\\w+'\\][^>]*>",
+        "<[^>]*\\{\\{[^\\{]*\\$\\w+[^\\}]*\\}\\}",
+        "<[^>]*<%=\\s*[^%]+%>",
+        "<[^>]*\\${[^}]+}",
+        "<[^>]*@\\w+\\.[\\w\\.]+>",
+        "(echo|print|printf)\\s*\\$\\w+\\s*;",
+        "(echo|print|printf)\\s*\\$_GET\\['\\w+'\\]\\s*;",
+        "(echo|print|printf)\\s*\\$_POST\\['\\w+'\\]\\s*;",
+        "(echo|print|printf)\\s*\\$_REQUEST\\['\\w+'\\]\\s*;"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in HTML output may allow reflected or stored XSS attacks",
+      "context": ["html_content", "php_code"],
+      "taint_sources": [
+        "\\$_GET\\['\\w+'\\]",
+        "\\$_POST\\['\\w+'\\]",
+        "\\$_REQUEST\\['\\w+'\\]",
+        "request\\.getParameter\\(['\"][\\w]+['\"]\\)",
+        "req\\.(query|body|params)\\.[\\w]+",
+        "params\\.[\\w]+",
+        "\\$\\w+",
+        "@\\w+"
+      ],
+      "sanitizers": [
+        "htmlspecialchars\\(",
+        "htmlentities\\(",
+        "esc_html\\(",
+        "{{ e\\(",
+        "{{ \\w+\\|escape }}",
+        "<%= h\\(",
+        "sanitize\\(",
+        "filter_var\\(.*FILTER_SANITIZE",
+        "\\.sanitize\\("
+      ],
+      "file_extensions": [".html", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "XSS: DOM-based Unsafe JavaScript",
+      "patterns": [
+        "(?:document\\.write(?:ln)?|innerHTML|outerHTML|eval|setTimeout|setInterval)\\s*[=\\(]\\s*['\"]?[^'\"]*\\b(?:document\\.(location|URL|referrer)|location\\.(href|search)|window\\.location|req\\.(query|params|body)|getParameter\\(['\"][\\w]+['\"]\\)|\\$_GET|\\$_POST|\\$_REQUEST)[^'\"]*['\"]?",
+        "innerHTML\\s*=\\s*['\"]?[^'\"]*\\$\\w+[^'\"]*['\"]?",
+        "document\\.write\\s*\\([^)]*\\$\\w+[^)]*\\)"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Unsafe JavaScript operations with user input may allow DOM-based XSS attacks",
+      "context": ["javascript_code"],
+      "taint_sources": [
+        "document\\.(location|URL|referrer)",
+        "location\\.(href|search)",
+        "window\\.location",
+        "req\\.(query|params|body)\\.[\\w]+",
+        "getParameter\\(['\"][\\w]+['\"]\\)",
+        "\\$_GET\\['\\w+'\\]",
+        "\\$_POST\\['\\w+'\\]",
+        "\\$_REQUEST\\['\\w+'\\]"
+      ],
+      "sanitizers": [
+        "encodeURIComponent\\(",
+        "escape\\(",
+        "sanitize\\(",
+        "textContent\\s*=",
+        "innerText\\s*="
+      ],
+      "file_extensions": [".js", ".html", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "XSS: Unescaped Server-side Output",
+      "patterns": [
+        "(?:echo|print|printf|response\\.write|out\\.print|res\\.write)\\s*[^;]*\\b(?:\\$_GET|\\$_POST|\\$_REQUEST|request\\.getParameter|req\\.(query|body|params)|params\\.|\\$\\w+|@\\w+)\\b[^;]*;",
+        "\\{\\{[^\\{]*\\$\\w+[^\\}]*\\}\\}",
+        "<%=\\s*[^%]+%>",
+        "\\${[^}]+}",
+        "@\\w+\\.[\\w\\.]+"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in server-side output may allow XSS attacks",
+      "context": ["php_code", "server_side"],
+      "taint_sources": [
+        "\\$_GET\\['\\w+'\\]",
+        "\\$_POST\\['\\w+'\\]",
+        "\\$_REQUEST\\['\\w+'\\]",
+        "request\\.getParameter\\(['\"][\\w]+['\"]\\)",
+        "req\\.(query|body|params)\\.[\\w]+",
+        "params\\.[\\w]+",
+        "\\$\\w+",
+        "@\\w+"
+      ],
+      "sanitizers": [
+        "htmlspecialchars\\(",
+        "htmlentities\\(",
+        "esc_html\\(",
+        "{{ e\\(",
+        "{{ \\w+\\|escape }}",
+        "<%= h\\(",
+        "sanitize\\(",
+        "filter_var\\(.*FILTER_SANITIZE",
+        "\\.sanitize\\("
+      ],
+      "file_extensions": [".php", ".py", ".rb", ".java", ".go", ".cs", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec|docs|documentation)",
+    "<!--[\\s\\S]*?-->",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "(?i)\\.test\\.(html|js|php|blade\\.php|erb|jsp|cshtml|py|rb|java|go|cs)",
+    "(?i)\\.spec\\.(html|js|php|blade\\.php|erb|jsp|cshtml|py|rb|java|go|cs)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor"
+  ]
+}

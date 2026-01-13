@@ -1,0 +1,497 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "SQL Injection (Python)",
+      "patterns": [
+        "cursor\\.execute\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]",
+        "cursor\\.execute\\s*\\(\\s*['\"][^'\"]*%\\s*[^'\"]+['\"]",
+        "db\\.execute\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]",
+        "connection\\.execute\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]",
+        "RawSQL\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Python SQL queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.get",
+        "request\\.form",
+        "request\\.args",
+        "request\\.values",
+        "request\\.json",
+        "os\\.environ",
+        "input\\s*\\("
+      ],
+      "sanitizers": [
+        "cursor\\.execute\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]",
+        "db\\.execute\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]",
+        "\\.filter\\s*\\(",
+        "\\.objects\\.get\\s*\\(",
+        "\\.objects\\.filter\\s*\\("
+      ],
+      "file_extensions": [".py"]
+    },
+    {
+      "name": "SQL Injection (Node.js)",
+      "patterns": [
+        "query\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "query\\s*\\(\\s*['\"][^'\"]*\\$\\{[^}]+\\}[^'\"]*['\"]",
+        "execute\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "raw\\s*\\(\\s*['\"][^'\"]*\\$\\{[^}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Node.js SQL queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.query",
+        "req\\.body",
+        "req\\.params",
+        "process\\.env",
+        "req\\.get\\s*\\("
+      ],
+      "sanitizers": [
+        "query\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]",
+        "execute\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]",
+        "\\.findAll\\s*\\(\\s*{",
+        "\\.findOne\\s*\\(\\s*{"
+      ],
+      "file_extensions": [".js"]
+    },
+    {
+      "name": "SQL Injection (Ruby)",
+      "patterns": [
+        "ActiveRecord::Base\\.connection\\.execute\\s*\\(\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]",
+        "ActiveRecord::Base\\.connection\\.exec_query\\s*\\(\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]",
+        "find_by_sql\\s*\\(\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Ruby SQL queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "params\\[:[^]]+\\]",
+        "params\\.",
+        "request\\.parameters",
+        "ENV\\."
+      ],
+      "sanitizers": [
+        "\\.where\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)",
+        "\\.find_by\\s*\\(",
+        "\\.where\\s*\\(\\s*{"
+      ],
+      "file_extensions": [".rb"]
+    },
+    {
+      "name": "SQL Injection (Java)",
+      "patterns": [
+        "Statement\\.execute\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "Statement\\.executeQuery\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "Statement\\.executeUpdate\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Java SQL queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.getParameter\\s*\\(",
+        "request\\.getQueryString\\s*\\(",
+        "request\\.getAttribute\\s*\\(",
+        "System\\.getProperty\\s*\\("
+      ],
+      "sanitizers": [
+        "PreparedStatement\\.set",
+        "PreparedStatement\\.execute\\s*\\(",
+        "createQuery\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\s*\\.setParameter"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "SQL Injection (Python - SQLAlchemy)",
+      "patterns": [
+        "session\\.execute\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]",
+        "engine\\.execute\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]",
+        "text\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]\\s*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in SQLAlchemy queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.get",
+        "request\\.form",
+        "request\\.args",
+        "request\\.values",
+        "request\\.json",
+        "os\\.environ",
+        "input\\s*\\("
+      ],
+      "sanitizers": [
+        "session\\.execute\\s*\\(\\s*['\"][^'\"]+['\"],\\s*{[^}]+\\}",
+        "engine\\.execute\\s*\\(\\s*['\"][^'\"]+['\"],\\s*{[^}]+\\}",
+        "\\.filter_by\\s*\\(",
+        "\\.query\\s*\\(\\s*[^)]+\\s*\\)\\s*\\.filter\\s*\\("
+      ],
+      "file_extensions": [".py"]
+    },
+    {
+      "name": "SQL Injection (Python - Psycopg2)",
+      "patterns": [
+        "cursor\\.execute\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "cursor\\.executemany\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Psycopg2 queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.get",
+        "request\\.form",
+        "request\\.args",
+        "request\\.values",
+        "request\\.json",
+        "os\\.environ"
+      ],
+      "sanitizers": [
+        "cursor\\.execute\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\([^)]+\\)",
+        "cursor\\.executemany\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]"
+      ],
+      "file_extensions": [".py"]
+    },
+    {
+      "name": "SQL Injection (Python - Django Extra)",
+      "patterns": [
+        "\\.extra\\s*\\(\\s*select=.*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]",
+        "\\.extra\\s*\\(\\s*where=.*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Django extra() queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.get",
+        "request\\.form",
+        "request\\.args",
+        "request\\.values",
+        "request\\.json"
+      ],
+      "sanitizers": [
+        "\\.extra\\s*\\(\\s*select=.*{[^}]+\\}",
+        "\\.extra\\s*\\(\\s*where=.*{[^}]+\\}"
+      ],
+      "file_extensions": [".py"]
+    },
+    {
+      "name": "SQL Injection (Node.js - Knex)",
+      "patterns": [
+        "knex\\.raw\\s*\\(\\s*['\"][^'\"]*\\$\\{[^}]+\\}[^'\"]*['\"]",
+        "knex\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.raw\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Knex raw queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.query",
+        "req\\.body",
+        "req\\.params",
+        "process\\.env",
+        "req\\.get\\s*\\("
+      ],
+      "sanitizers": [
+        "knex\\.raw\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]",
+        "knex\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.where\\s*\\("
+      ],
+      "file_extensions": [".js"]
+    },
+    {
+      "name": "SQL Injection (Node.js - TypeORM)",
+      "patterns": [
+        "getConnection\\s*\\(\\s*\\)\\.query\\s*\\(\\s*['\"][^'\"]*\\$\\{[^}]+\\}[^'\"]*['\"]",
+        "createQueryBuilder\\s*\\(\\s*\\)\\.execute\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in TypeORM queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.query",
+        "req\\.body",
+        "req\\.params",
+        "process\\.env"
+      ],
+      "sanitizers": [
+        "createQueryBuilder\\s*\\(\\s*\\)\\.setParameters\\s*\\(",
+        "getRepository\\s*\\(\\s*[^)]+\\s*\\)\\.find\\s*\\("
+      ],
+      "file_extensions": [".js"]
+    },
+    {
+      "name": "SQL Injection (Node.js - Sequelize)",
+      "patterns": [
+        "sequelize\\.query\\s*\\(\\s*['\"][^'\"]*\\$\\{[^}]+\\}[^'\"]*['\"]",
+        "Sequelize\\.literal\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Sequelize raw queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.query",
+        "req\\.body",
+        "req\\.params"
+      ],
+      "sanitizers": [
+        "sequelize\\.query\\s*\\(\\s*['\"][^'\"]+['\"],\\s*{[^}]+bindings:[^}]+\\}",
+        "\\.findAll\\s*\\(\\s*{[^}]+where:[^}]+\\}"
+      ],
+      "file_extensions": [".js"]
+    },
+    {
+      "name": "SQL Injection (Ruby - Sequel)",
+      "patterns": [
+        "DB\\[\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]\\s*\\]\\.fetch",
+        "DB\\.run\\s*\\(\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Sequel queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "params\\[:[^]]+\\]",
+        "params\\.",
+        "request\\.parameters",
+        "ENV\\."
+      ],
+      "sanitizers": [
+        "DB\\[\\s*['\"][^'\"]+['\"]\\s*\\]\\.fetch\\s*\\(\\s*[^)]+\\)",
+        "\\.where\\s*\\(\\s*{[^}]+\\}"
+      ],
+      "file_extensions": [".rb"]
+    },
+    {
+      "name": "SQL Injection (Ruby - Rails Arel)",
+      "patterns": [
+        "Arel\\.sql\\s*\\(\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Rails Arel queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "params\\[:[^]]+\\]",
+        "params\\."
+      ],
+      "sanitizers": [
+        "\\.where\\s*\\(\\s*Arel\\.sql\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\),\\s*[^)]+\\)"
+      ],
+      "file_extensions": [".rb"]
+    },
+    {
+      "name": "SQL Injection (Ruby - Rails Sanitize SQL)",
+      "patterns": [
+        "sanitize_sql\\s*\\(\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Unescaped user input in Rails sanitize_sql can lead to SQL injection if misused",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "params\\[:[^]]+\\]",
+        "params\\."
+      ],
+      "sanitizers": [
+        "sanitize_sql_array\\s*\\(\\s*\\[[^]]+\\]"
+      ],
+      "file_extensions": [".rb"]
+    },
+    {
+      "name": "SQL Injection (Java - Hibernate)",
+      "patterns": [
+        "createSQLQuery\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "createNativeQuery\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Hibernate native queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.getParameter\\s*\\(",
+        "request\\.getQueryString\\s*\\(",
+        "request\\.getAttribute\\s*\\(",
+        "System\\.getProperty\\s*\\("
+      ],
+      "sanitizers": [
+        "createSQLQuery\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\s*\\.setParameter",
+        "createNativeQuery\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\s*\\.setParameter"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "SQL Injection (Java - Spring JDBC)",
+      "patterns": [
+        "jdbcTemplate\\.query\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "jdbcTemplate\\.update\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Spring JDBC queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.getParameter\\s*\\(",
+        "request\\.getQueryString\\s*\\(",
+        "request\\.getAttribute\\s*\\("
+      ],
+      "sanitizers": [
+        "jdbcTemplate\\.query\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]",
+        "jdbcTemplate\\.update\\s*\\(\\s*['\"][^'\"]+['\"],\\s*\\[[^]]+\\]"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "SQL Injection (Java - MyBatis)",
+      "patterns": [
+        "sqlSession\\.select\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "sqlSession\\.update\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in MyBatis queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.getParameter\\s*\\(",
+        "request\\.getQueryString\\s*\\("
+      ],
+      "sanitizers": [
+        "sqlSession\\.select\\s*\\(\\s*['\"][^'\"]+['\"],\\s*{[^}]+\\}",
+        "sqlSession\\.update\\s*\\(\\s*['\"][^'\"]+['\"],\\s*{[^}]+\\}"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "SQL Injection (Go)",
+      "patterns": [
+        "db\\.Query\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "db\\.Exec\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "db\\.QueryRow\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Go SQL queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "r\\.FormValue\\s*\\(",
+        "r\\.URL\\.Query\\s*\\(",
+        "r\\.Header\\.Get\\s*\\(",
+        "os\\.Getenv\\s*\\("
+      ],
+      "sanitizers": [
+        "db\\.Query\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)",
+        "db\\.Exec\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)",
+        "db\\.QueryRow\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)"
+      ],
+      "file_extensions": [".go"]
+    },
+    {
+      "name": "SQL Injection (Go - SQLX)",
+      "patterns": [
+        "sqlx\\.Query\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "sqlx\\.Exec\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Go SQLX queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "r\\.FormValue\\s*\\(",
+        "r\\.URL\\.Query\\s*\\(",
+        "r\\.Header\\.Get\\s*\\("
+      ],
+      "sanitizers": [
+        "sqlx\\.Query\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)",
+        "sqlx\\.Exec\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)"
+      ],
+      "file_extensions": [".go"]
+    },
+    {
+      "name": "SQL Injection (C# - ADO.NET)",
+      "patterns": [
+        "SqlCommand\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "ExecuteReader\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "ExecuteNonQuery\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in C# ADO.NET queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "Request\\.QueryString",
+        "Request\\.Form",
+        "Request\\.Params",
+        "Environment\\.GetEnvironmentVariable"
+      ],
+      "sanitizers": [
+        "SqlCommand\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)\\s*\\.Parameters\\.Add",
+        "ExecuteReader\\s*\\(\\s*\\)\\s*with\\s*Parameters"
+      ],
+      "file_extensions": [".cs"]
+    },
+    {
+      "name": "SQL Injection (C# - Entity Framework)",
+      "patterns": [
+        "Database\\.ExecuteSqlRaw\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "Database\\.SqlQuery\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Entity Framework raw queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "Request\\.QueryString",
+        "Request\\.Form",
+        "Request\\.Params"
+      ],
+      "sanitizers": [
+        "Database\\.ExecuteSqlRaw\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)",
+        "Database\\.SqlQuery\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]+\\)"
+      ],
+      "file_extensions": [".cs"]
+    },
+    {
+      "name": "SQL Injection (C# - Dapper)",
+      "patterns": [
+        "connection\\.Query\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]",
+        "connection\\.Execute\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Unescaped user input in Dapper queries can lead to SQL injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "Request\\.QueryString",
+        "Request\\.Form",
+        "Request\\.Params"
+      ],
+      "sanitizers": [
+        "connection\\.Query\\s*\\(\\s*['\"][^'\"]+['\"],\\s*{[^}]+\\}",
+        "connection\\.Execute\\s*\\(\\s*['\"][^'\"]+['\"],\\s*{[^}]+\\}"
+      ],
+      "file_extensions": [".cs"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec)",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\S]*?\\*/",
+    "<!--[\\s\\S]*?-->",
+    "(?i)\\.test\\.(py|js|rb|java|go|cs)",
+    "(?i)\\.spec\\.(py|js|rb|java|go|cs)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)['\"][^'\"]*SELECT[^'\"]*['\"]\\s*,\\s*\\[[^]]+\\]",
+    "(?i)['\"][^'\"]*SELECT[^'\"]*['\"]\\s*,\\s*{[^}]+\\}",
+    "(?i)['\"][^'\"]*SELECT[^'\"]*['\"]\\s*,\\s*\\([^)]+\\)"
+  ]
+}

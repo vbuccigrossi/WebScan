@@ -1,0 +1,107 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "Insecure Form: GET Method with Password",
+      "patterns": [
+        "<form[^>]*method=['\"]get['\"][^>]*>.*?<(input|textarea)[^>]*type=['\"]password['\"][^>]*>",
+        "<form[^>]*method=['\"]GET['\"][^>]*>.*?<(input|textarea)[^>]*type=['\"]password['\"][^>]*>"
+      ],
+      "severity": "High",
+      "confidence": 0.95,
+      "description": "Forms using GET with password inputs expose credentials in URLs, risking credential theft",
+      "context": ["html_form"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Insecure Form: HTTP Action",
+      "patterns": [
+        "<form[^>]*action=['\"]http://[^'\"]+['\"][^>]*>",
+        "<form[^>]*action=['\"]?http://[^'\"]+['\"]?[^>]*>.*?<input[^>]*type=['\"]password['\"][^>]*>"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Forms submitting to HTTP URLs risk credential interception due to lack of encryption",
+      "context": ["html_form"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".html", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Insecure Form: Missing CSRF Token",
+      "patterns": [
+        "<form[^>]*method=['\"]post['\"][^>]*>(?!(?:.*?<(input[^>]*type=['\"]hidden['\"][^>]*name=['\"](?:csrf|_csrf|token|_token|authenticity_token)[^>]*>|{%\\s*csrf_token\\s*%}|@csrf))[^<]*(?:<input[^>]*type=['\"](?:password|text|email)[^>]*>)*</form>"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Forms using POST without CSRF tokens are vulnerable to cross-site request forgery attacks",
+      "context": ["html_form"],
+      "taint_sources": [],
+      "sanitizers": [
+        "<input[^>]*type=['\"]hidden['\"][^>]*name=['\"](?:csrf|_csrf|token|_token|authenticity_token)[^>]*>",
+        "{%\\s*csrf_token\\s*%}",
+        "@csrf"
+      ],
+      "file_extensions": [".html", ".php", ".blade.php", ".erb", ".jsp", ".cshtml"]
+    },
+    {
+      "name": "Insecure Form Generation: GET Method",
+      "patterns": [
+        "(form|Form|form_for|form_tag)\\s*\\([^)]*method\\s*=\\s*['\"]get['\"][^)]*\\)",
+        "(form|Form|form_for|form_tag)\\s*\\([^)]*method\\s*=\\s*['\"]GET['\"][^)]*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Server-side code generating forms with GET method may expose sensitive data in URLs",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Insecure Form Generation: HTTP Action",
+      "patterns": [
+        "(form|Form|form_for|form_tag)\\s*\\([^)]*action\\s*=\\s*['\"]http://[^'\"]+['\"][^)]*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Server-side code generating forms with HTTP action URLs risks data interception",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Insecure Form Generation: Missing CSRF Token",
+      "patterns": [
+        "(form|Form|form_for|form_tag)\\s*\\([^)]*method\\s*=\\s*['\"]post['\"][^)]*\\)(?!.*(csrf_token|_csrf|token|_token|authenticity_token))"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Server-side code generating POST forms without CSRF tokens may be vulnerable to CSRF attacks",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "csrf_token",
+        "_csrf",
+        "token",
+        "_token",
+        "authenticity_token"
+      ],
+      "file_extensions": [".py", ".rb", ".java", ".php", ".go", ".cs"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec|docs|documentation)",
+    "<!--[\\s\\S]*?-->",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "(?i)\\.test\\.(html|php|blade\\.php|erb|jsp|cshtml|py|rb|java|go|cs)",
+    "(?i)\\.spec\\.(html|php|blade\\.php|erb|jsp|cshtml|py|rb|java|go|cs)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor"
+  ]
+}

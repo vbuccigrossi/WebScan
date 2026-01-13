@@ -1,0 +1,450 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "JWT Weak Algorithm",
+      "patterns": [
+        "jwt\\.decode\\s*\\(\\s*[^,]+,\\s*['\"](none|HS256)['\"]",
+        "jsonwebtoken\\.sign\\s*\\(\\s*[^,]+,\\s*['\"][^'\"]{0,32}['\"],\\s*{[^}]*algorithm:\\s*['\"](none|HS256)['\"][^}]*\\}",
+        "JWT\\.create\\s*\\(\\s*[^)]+\\s*\\)\\.withAlgorithm\\s*\\(\\s*['\"](none|HS256)['\"]",
+        "JWT::encode\\s*\\(\\s*[^,]+,\\s*['\"][^'\"]{0,32}['\"],\\s*['\"](none|HS256)['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Using weak or no JWT signing algorithm (e.g., none, HS256 with short key) can lead to token forgery",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "algorithm:\\s*['\"](RS256|RS512|ES256|ES512)['\"]"
+      ],
+      "file_extensions": [".py", ".js", ".java", ".rb", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "JWT Missing Verification",
+      "patterns": [
+        "jwt\\.decode\\s*\\(\\s*[^,]+,\\s*[^,]+,\\s*verify=False",
+        "jsonwebtoken\\.decode\\s*\\(\\s*[^,]+\\s*\\)",
+        "JWT\\.decode\\s*\\(\\s*[^,]+,\\s*[^,]+,\\s*['\"]none['\"]",
+        "JWT::decode\\s*\\(\\s*[^,]+,\\s*null"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Decoding JWT without signature verification can allow untrusted tokens",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "jwt\\.decode\\s*\\(\\s*[^,]+,\\s*[^,]+,\\s*verify=True",
+        "jsonwebtoken\\.verify\\s*\\(",
+        "JWT\\.require\\s*\\(\\s*['\"](RS256|RS512|ES256|ES512)['\"]"
+      ],
+      "file_extensions": [".py", ".js", ".java", ".rb", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "JWT Insecure Storage",
+      "patterns": [
+        "localStorage\\.setItem\\s*\\(\\s*['\"]jwt['\"],\\s*[^)]+\\s*\\)",
+        "sessionStorage\\.setItem\\s*\\(\\s*['\"]jwt['\"],\\s*[^)]+\\s*\\)",
+        "cookie\\s*=\\s*['\"][^'\"]*jwt[^'\"]*['\"][^;]*HttpOnly\\s*false"
+      ],
+      "severity": "Medium",
+      "confidence": 0.8,
+      "description": "Storing JWT in localStorage, sessionStorage, or non-HttpOnly cookies can lead to XSS-based token theft",
+      "context": ["call_expression", "assignment"],
+      "taint_sources": [],
+      "sanitizers": [
+        "cookie\\s*=\\s*['\"][^'\"]*jwt[^'\"]*['\"][^;]*HttpOnly\\s*true"
+      ],
+      "file_extensions": [".js", ".html"]
+    },
+    {
+      "name": "JWT Hardcoded Secret",
+      "patterns": [
+        "jwt\\.decode\\s*\\(\\s*[^,]+,\\s*['\"][^'\"]{0,32}['\"]",
+        "jsonwebtoken\\.sign\\s*\\(\\s*[^,]+,\\s*['\"][^'\"]{0,32}['\"]",
+        "JWT\\.create\\s*\\(\\s*[^)]+\\s*\\)\\.signWith\\s*\\(\\s*['\"][^'\"]{0,32}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Hardcoded or short JWT secrets can be brute-forced or exposed",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "process\\.env\\.",
+        "System\\.getProperty\\s*\\(",
+        "ENV\\.",
+        "Environment\\.GetEnvironmentVariable"
+      ],
+      "file_extensions": [".py", ".js", ".java", ".rb", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Server-Side Template Injection (SSTI)",
+      "patterns": [
+        "render_template\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^,]*\\{[^{}]+\\}[^,]*\\)",
+        "Template\\s*\\(\\s*['\"][^'\"]*\\{[^{}]+\\}[^'\"]*['\"]\\s*\\)\\.render",
+        "twig\\.render\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^,]*\\$\\{?[_a-zA-Z0-9]+\\}?[^,]*\\)",
+        "erb\\s*\\(\\s*['\"][^'\"]*\\#{[^}]+\\}[^'\"]*['\"]",
+        "freemarker\\.template\\s*\\.Template\\s*\\(\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in server-side templates can lead to code execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.get",
+        "request\\.form",
+        "request\\.args",
+        "req\\.query",
+        "req\\.body",
+        "params\\[:[^]]+\\]",
+        "request\\.getParameter\\s*\\(",
+        "\\$_GET",
+        "\\$_POST"
+      ],
+      "sanitizers": [
+        "html_escape",
+        "escape",
+        "safe",
+        "sanitize",
+        "htmlspecialchars"
+      ],
+      "file_extensions": [".py", ".php", ".rb", ".java"]
+    },
+    {
+      "name": "Client-Side Template Injection (CSTI)",
+      "patterns": [
+        "Handlebars\\.compile\\s*\\(\\s*['\"][^'\"]*\\{\\{[^}]+\\}\\}['\"]\\s*\\)\\s*\\(\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)",
+        "\\$compile\\s*\\(\\s*['\"][^'\"]*\\{\\{[^}]+\\}\\}['\"]\\s*\\)\\s*\\(\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)",
+        "Vue\\.compile\\s*\\(\\s*['\"][^'\"]*\\{\\{[^}]+\\}\\}['\"]\\s*\\)\\s*\\(\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Unescaped user input in client-side templates can lead to XSS",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.query",
+        "req\\.body",
+        "location\\.search",
+        "document\\.getElementById\\s*\\("
+      ],
+      "sanitizers": [
+        "\\$sce\\.trustAsHtml",
+        "DOMPurify\\.sanitize",
+        "sanitizeHtml"
+      ],
+      "file_extensions": [".js", ".html"]
+    },
+    {
+      "name": "JWT Weak Algorithm (Go)",
+      "patterns": [
+        "jwt\\.NewWithClaims\\s*\\(\\s*jwt\\.SigningMethodHS256,",
+        "jwt\\.Parse\\s*\\(\\s*[^,]+,\\s*.*['\"](none|HS256)['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Using weak or no JWT signing algorithm in Go (e.g., none, HS256) can lead to token forgery",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "jwt\\.SigningMethodRS256",
+        "jwt\\.SigningMethodRS512",
+        "jwt\\.SigningMethodES256",
+        "jwt\\.SigningMethodES512"
+      ],
+      "file_extensions": [".go"]
+    },
+    {
+      "name": "JWT Missing Verification (Go)",
+      "patterns": [
+        "jwt\\.Parse\\s*\\(\\s*[^,]+,\\s*func\\s*\\([^)]*\\)\\s*\\(\\s*\\*jwt\\.Keyfunc\\s*\\)\\s*\\{\\s*return\\s*['\"][^'\"]{0,32}['\"],\\s*nil\\s*\\}"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Parsing JWT without proper verification in Go can allow untrusted tokens",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "jwt\\.ParseWithClaims\\s*\\(\\s*[^,]+,\\s*[^,]+,\\s*func\\s*\\([^)]*\\)\\s*\\(\\s*\\*jwt\\.Keyfunc\\s*\\)\\s*\\{\\s*return\\s*.*publicKey"
+      ],
+      "file_extensions": [".go"]
+    },
+    {
+      "name": "JWT Hardcoded Secret (Go)",
+      "patterns": [
+        "jwt\\.NewWithClaims\\s*\\(\\s*[^,]+,\\s*[^)]+\\s*\\)\\.SignedString\\s*\\(\\s*['\"][^'\"]{0,32}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Hardcoded or short JWT secrets in Go can be brute-forced or exposed",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "os\\.Getenv\\s*\\("
+      ],
+      "file_extensions": [".go"]
+    },
+    {
+      "name": "Server-Side Template Injection (Go)",
+      "patterns": [
+        "template\\.Execute\\s*\\(\\s*[^,]+,\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)",
+        "template\\.Parse\\s*\\(\\s*['\"][^'\"]*\\{\\{[^}]+\\}\\}['\"]\\s*\\)\\.Execute\\s*\\(\\s*[^,]+,\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Go templates can lead to code execution or XSS",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "r\\.FormValue\\s*\\(",
+        "r\\.URL\\.Query\\s*\\(",
+        "r\\.Header\\.Get\\s*\\("
+      ],
+      "sanitizers": [
+        "template\\.HTMLEscape",
+        "template\\.JSEscape",
+        "html\\.EscapeString"
+      ],
+      "file_extensions": [".go"]
+    },
+    {
+      "name": "JWT Weak Algorithm (C#)",
+      "patterns": [
+        "JwtSecurityTokenHandler\\s*\\.WriteToken\\s*\\(\\s*new\\s*JwtSecurityToken\\s*\\(\\s*[^,]+,\\s*[^,]+,\\s*[^,]+,\\s*[^,]+,\\s*new\\s*SigningCredentials\\s*\\(\\s*[^,]+,\\s*['\"](HmacSha256|none)['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Using weak or no JWT signing algorithm in C# (e.g., none, HmacSha256) can lead to token forgery",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "SecurityAlgorithms\\.RsaSha256",
+        "SecurityAlgorithms\\.RsaSha512",
+        "SecurityAlgorithms\\.EcdsaSha256",
+        "SecurityAlgorithms\\.EcdsaSha512"
+      ],
+      "file_extensions": [".cs"]
+    },
+    {
+      "name": "JWT Missing Verification (C#)",
+      "patterns": [
+        "JwtSecurityTokenHandler\\s*\\.ReadJwtToken\\s*\\(\\s*[^)]+\\s*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Reading JWT without validation in C# can allow untrusted tokens",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "JwtSecurityTokenHandler\\s*\\.ValidateToken\\s*\\("
+      ],
+      "file_extensions": [".cs"]
+    },
+    {
+      "name": "JWT Hardcoded Secret (C#)",
+      "patterns": [
+        "new\\s*SymmetricSecurityKey\\s*\\(\\s*Encoding\\s*\\.UTF8\\s*\\.GetBytes\\s*\\(\\s*['\"][^'\"]{0,32}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Hardcoded or short JWT secrets in C# can be brute-forced or exposed",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "Environment\\.GetEnvironmentVariable"
+      ],
+      "file_extensions": [".cs"]
+    },
+    {
+      "name": "Server-Side Template Injection (C# - Razor)",
+      "patterns": [
+        "@Html\\.Raw\\s*\\(\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)",
+        "@\\s*\\(\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Razor templates can lead to XSS or code execution",
+      "context": ["call_expression", "template"],
+      "taint_sources": [
+        "Request\\.QueryString",
+        "Request\\.Form",
+        "Request\\.Params"
+      ],
+      "sanitizers": [
+        "Html\\.Encode",
+        "HttpUtility\\.HtmlEncode"
+      ],
+      "file_extensions": [".cshtml"]
+    },
+    {
+      "name": "JWT Weak Algorithm (Laravel)",
+      "patterns": [
+        "JWTAuth::attempt\\s*\\(\\s*[^)]+\\s*\\)\\s*with\\s*['\"](none|HS256)['\"]",
+        "JWTAuth::generateToken\\s*\\(\\s*[^)]+\\s*\\)\\s*with\\s*['\"][^'\"]{0,32}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Using weak or no JWT signing algorithm in Laravel (e.g., none, HS256) can lead to token forgery",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "algorithm:\\s*['\"](RS256|RS512|ES256|ES512)['\"]"
+      ],
+      "file_extensions": [".php"]
+    },
+    {
+      "name": "JWT Missing Verification (Laravel)",
+      "patterns": [
+        "JWTAuth::parseToken\\s*\\(\\s*\\)\\s*without\\s*verify"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Parsing JWT without verification in Laravel can allow untrusted tokens",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "JWTAuth::parseToken\\s*\\(\\s*\\)\\s*authenticate"
+      ],
+      "file_extensions": [".php"]
+    },
+    {
+      "name": "JWT Hardcoded Secret (Laravel)",
+      "patterns": [
+        "JWTAuth::generateToken\\s*\\(\\s*[^)]+\\s*\\)\\s*with\\s*['\"][^'\"]{0,32}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Hardcoded or short JWT secrets in Laravel can be brute-forced or exposed",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "env\\s*\\(\\s*['\"]JWT_SECRET['\"]"
+      ],
+      "file_extensions": [".php"]
+    },
+    {
+      "name": "Server-Side Template Injection (Laravel - Blade)",
+      "patterns": [
+        "\\{\\{\\s*\\$\\{?[_a-zA-Z0-9]+\\}?\\s*\\}\\}",
+        "\\{!!\\s*\\$\\{?[_a-zA-Z0-9]+\\}?\\s*!!\\}"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Laravel Blade templates can lead to code execution or XSS",
+      "context": ["template"],
+      "taint_sources": [
+        "\\$_GET",
+        "\\$_POST",
+        "request\\s*\\(\\s*\\)->input\\s*\\(",
+        "request\\s*\\(\\s*\\)->query\\s*\\("
+      ],
+      "sanitizers": [
+        "e\\s*\\(",
+        "htmlspecialchars",
+        "\\{\\{\\s*[^}]+\\s*\\|escape\\s*\\}\\}"
+      ],
+      "file_extensions": [".blade.php"]
+    },
+    {
+      "name": "JWT Weak Algorithm (Spring)",
+      "patterns": [
+        "Jwts\\.builder\\s*\\(\\s*\\)\\.signWith\\s*\\(\\s*SignatureAlgorithm\\.HS256,\\s*['\"][^'\"]{0,32}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Using weak JWT signing algorithm in Spring (e.g., HS256 with short key) can lead to token forgery",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "SignatureAlgorithm\\.RS256",
+        "SignatureAlgorithm\\.RS512",
+        "SignatureAlgorithm\\.ES256",
+        "SignatureAlgorithm\\.ES512"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "JWT Missing Verification (Spring)",
+      "patterns": [
+        "Jwts\\.parser\\s*\\(\\s*\\)\\.setSigningKey\\s*\\(\\s*['\"][^'\"]{0,32}['\"]\\s*\\)\\.parseClaimsJws"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Parsing JWT without proper verification in Spring can allow untrusted tokens",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "Jwts\\.parser\\s*\\(\\s*\\)\\.setSigningKey\\s*\\(\\s*publicKey"
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "JWT Hardcoded Secret (Spring)",
+      "patterns": [
+        "Jwts\\.builder\\s*\\(\\s*\\)\\.signWith\\s*\\(\\s*[^,]+,\\s*['\"][^'\"]{0,32}['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Hardcoded or short JWT secrets in Spring can be brute-forced or exposed",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [
+        "System\\.getProperty\\s*\\(",
+        "environment\\.getProperty\\s*\\("
+      ],
+      "file_extensions": [".java"]
+    },
+    {
+      "name": "Server-Side Template Injection (Spring - Thymeleaf)",
+      "patterns": [
+        "th:utext=\\s*['\"][^'\"]*\\$\\{[^}]+\\}[^'\"]*['\"]",
+        "th:text=\\s*['\"][^'\"]*\\+[^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Thymeleaf templates can lead to code execution or XSS",
+      "context": ["template"],
+      "taint_sources": [
+        "request\\.getParameter\\s*\\(",
+        "@RequestParam\\s*[^)]+\\s*String\\s*[^,]+",
+        "@PathVariable\\s*[^)]+\\s*String\\s*[^,]+"
+      ],
+      "sanitizers": [
+        "th:text=\\s*['\"][^'\"]*\\|escape\\s*['\"]",
+        "StringEscapeUtils\\.escapeHtml"
+      ],
+      "file_extensions": [".html"]
+    },
+    {
+      "name": "Server-Side Template Injection (Spring - Freemarker)",
+      "patterns": [
+        "freemarker\\.template\\s*\\.Template\\s*\\(\\s*['\"][^'\"]*\\$\\{[^}]+\\}[^'\"]*['\"]",
+        "cfg\\.getTemplate\\s*\\(\\s*['\"][^'\"]+['\"]\\s*\\)\\.process\\s*\\(\\s*[^,]+,\\s*[^)]*\\$\\{?[_a-zA-Z0-9]+\\}?[^)]*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Unescaped user input in Freemarker templates can lead to code execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "request\\.getParameter\\s*\\(",
+        "@RequestParam\\s*[^)]+\\s*String\\s*[^,]+"
+      ],
+      "sanitizers": [
+        "StringEscapeUtils\\.escapeHtml",
+        "freemarker\\.template\\.Configuration\\s*\\.setTemplateExceptionHandler"
+      ],
+      "file_extensions": [".java", ".ftl"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec)",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "<!--[\\s\\S]*?-->",
+    "(?i)\\.test\\.(py|js|rb|java|php|html|go|cs|blade\\.php|cshtml|ftl)",
+    "(?i)\\.spec\\.(py|js|rb|java|php|html|go|cs|blade\\.php|cshtml|ftl)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)render_template\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]*html_escape",
+    "(?i)twig\\.render\\s*\\(\\s*['\"][^'\"]+['\"],\\s*[^)]*escape",
+    "(?i)\\{\\{\\s*[^}]+\\s*\\|escape\\s*\\}\\}"
+  ]
+}

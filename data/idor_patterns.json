@@ -1,0 +1,106 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "Insecure Direct Object Reference",
+      "patterns": [
+        "(?:find|findById|get|retrieve|load|fetch)\\s*\\(\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:id|user_id|resource_id|file|filename)\\s*\\)",
+        "(?:User|Document|File|Resource|Order|Post|Comment|Profile)\\.(?:find|findById|get|first|where\\(['\"]id['\"]\\s*,\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:id|user_id|resource_id)\\s*\\))(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b)",
+        "(?:app\\.|route\\(['\"](?:/api|/user|/file|/resource|/order|/post|/comment|/profile)[^'\"]*['\"]\\)).*(?:find|findById|get|first|where\\(['\"]id['\"]\\s*,\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:id|user_id|resource_id)\\s*\\))(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b)",
+        "(?:db\\.|database\\.|model\\.).*(?:find|select|query|retrieve)\\s*\\(\\s*['\"].*\\b(?:id|user_id|resource_id)\\s*=\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:id|user_id|resource_id)\\s*['\"]\\s*\\)(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b)"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "Insecure direct object references may allow unauthorized access to sensitive resources",
+      "context": ["server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b",
+        "\\b(?:uuid|guid|token|hash)\\b"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Predictable Resource Identifier",
+      "patterns": [
+        "(?:find|findById|get|retrieve|load|fetch)\\s*\\(\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:id|user_id|resource_id)\\s*\\)(?![^;]*\\b(?:uuid|guid|token|hash)\\b)",
+        "(?:app\\.|route\\(['\"](?:/api|/user|/file|/resource|/order|/post|/comment|/profile)[^'\"]*['\"]\\)).*(?:id|user_id|resource_id)\\s*=\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:id|user_id|resource_id)(?![^;]*\\b(?:uuid|guid|token|hash)\\b)",
+        "(?:id|user_id|resource_id)\\s*=\\s*\\d+" 
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Predictable resource identifiers may be easily guessed, increasing IDOR risk",
+      "context": ["server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "\\b(?:uuid|guid|token|hash)\\b"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Exposed Resource Endpoint",
+      "patterns": [
+        "(?:app\\.|route\\(['\"](?:/api|/user|/file|/resource|/order|/post|/comment|/profile)/\\:?(?:id|user_id|resource_id|file|filename)[^'\"]*['\"]\\)).*(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b)",
+        "(?:GET|POST|PUT|DELETE)\\s*(?:/api|/user|/file|/resource|/order|/post|/comment|/profile)/\\:?(?:id|user_id|resource_id|file|filename)[^\\s]*\\s*(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Exposed resource endpoints without access controls may allow unauthorized access",
+      "context": ["server_side", "config_file"],
+      "taint_sources": [],
+      "sanitizers": [
+        "\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".yml", ".yaml"]
+    },
+    {
+      "name": "Insecure File Access",
+      "patterns": [
+        "(?:readFile|open|File\\.read|FileStream|os\\.path\\.join|path\\.join|fopen|file_get_contents)\\s*\\(\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:file|filename|path)\\s*\\)(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b)",
+        "(?:app\\.|route\\(['\"]/file[^'\"]*['\"]\\)).*(?:readFile|open|File\\.read|FileStream|os\\.path\\.join|path\\.join|fopen|file_get_contents)\\s*\\(\\s*(?:req\\.|request\\.|params\\.|query\\.|\\$request->|Request\\.Query\\.|http\\.Request\\.URL\\.Query\\(\\)\\.)?(?:file|filename|path)\\s*\\)(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b)"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Insecure file access may allow unauthorized retrieval of sensitive files",
+      "context": ["server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "\\b(?:restrict|restrict_to|owns|can_access|authorize|checkPermission|hasPermission|user\\.id\\s*==)\\b"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs"]
+    },
+    {
+      "name": "Framework-Specific IDOR Risk",
+      "patterns": [
+        "(?:User|Document|File|Resource|Order|Post|Comment|Profile)\\.(?:find|findById|get|first|where\\(['\"]id['\"]\\s*,\\s*\\$request->id\\s*\\))(?![^;]*\\b(?:Gate::allows|can\\s*\\(|restrict|owns|authorize)\\b)",
+        "(?:User|Document|File|Resource|Order|Post|Comment|Profile)\\.(?:find|findById|get|first|where\\(['\"]id['\"]\\s*,\\s*params\\[:id\\]\\s*\\))(?![^;]*\\b(?:restrict|restrict_to|owns|can_access|before_action\\s*:authorize|user\\.id\\s*==)\\b)",
+        "(?:User|Document|File|Resource|Order|Post|Comment|Profile)\\.(?:objects\\.get|objects\\.filter\\(['\"]id['\"]\\s*,\\s*request\\.(?:GET|POST)\\['id'\\]\\s*\\))(?![^;]*\\b(?:user_passes_test|permission_required|user\\.id\\s*==)\\b)",
+        "(?:userRepository|documentRepository|fileRepository)\\.(?:findById|findOne)\\s*\\(\\s*request\\.(?:getParameter|query\\.)?(?:id|user_id|resource_id)\\s*\\)(?![^;]*\\b(?:restrict|owns|hasPermission|SecurityContextHolder)\\b)",
+        "(?:db\\.|database\\.|model\\.).*(?:Find|FindById|SingleOrDefault)\\s*\\(\\s*Request\\.Query\\.(?:id|user_id|resource_id)\\s*\\)(?![^;]*\\b(?:restrict|owns|hasPermission|Authorize)\\b)"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "Framework-specific patterns lacking access controls may allow IDOR attacks",
+      "context": ["server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "\\b(?:Gate::allows|can\\s*\\(|restrict|restrict_to|owns|can_access|authorize|before_action\\s*:authorize|user_passes_test|permission_required|user\\.id\\s*==|hasPermission|SecurityContextHolder|Authorize)\\b"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec|docs|documentation)",
+    "<!--[\\s\\S]*?-->",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "(?i)\\.test\\.(py|js|rb|java|php|go|cs|config|yml|yaml)",
+    "(?i)\\.spec\\.(py|js|rb|java|php|go|cs|config|yml|yaml)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)/public/",
+    "(?i)/static/",
+    "(?i)/assets/"
+  ]
+}

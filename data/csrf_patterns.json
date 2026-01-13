@@ -1,0 +1,62 @@
+{
+  "frameworks": [
+    {
+      "name": "Django",
+      "token_patterns": [
+        "(?i)csrf[_-]?token\\s*[:=]\\s*['\"][a-zA-Z0-9-_]+['\"]",
+        "<input[^>]+name\\s*=\\s*['\"]csrfmiddlewaretoken['\"][^>]*>",
+        "{%\\s*csrf_token\\s*%}"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "name": "Rails",
+      "token_patterns": [
+        "<meta[^>]+name\\s*=\\s*['\"]csrf-token['\"][^>]+content\\s*=\\s*['\"][a-zA-Z0-9-_/+=]+['\"][^>]*>",
+        "(?i)authenticity[_-]?token\\s*[:=]\\s*['\"][a-zA-Z0-9-_/+=]+['\"]"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "name": "Laravel",
+      "token_patterns": [
+        "<input[^>]+name\\s*=\\s*['\"]_token['\"][^>]*>",
+        "(?i)_token\\s*[:=]\\s*['\"][a-zA-Z0-9-_]+['\"]"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "name": "Angular",
+      "token_patterns": [
+        "(?i)XSRF[_-]?TOKEN\\s*[:=]\\s*['\"][a-zA-Z0-9-_/+=]+['\"]",
+        "X-XSRF-TOKEN"
+      ],
+      "confidence": 0.85
+    },
+    {
+      "name": "Spring",
+      "token_patterns": [
+        "<input[^>]+name\\s*=\\s*['\"]_csrf['\"][^>]*>",
+        "(?i)_csrf\\s*[:=]\\s*['\"][a-zA-Z0-9-_]+['\"]"
+      ],
+      "confidence": 0.85
+    },
+    {
+      "name": "Generic",
+      "token_patterns": [
+        "<input[^>]+type\\s*=\\s*['\"]hidden['\"][^>]+name\\s*=\\s*['\"](csrf|token)[_-]?[a-zA-Z0-9]*['\"][^>]*>",
+        "<meta[^>]+name\\s*=\\s*['\"](csrf|token)[_-]?[a-zA-Z0-9]*['\"][^>]+content\\s*=\\s*['\"][a-zA-Z0-9-_/+=]+['\"][^>]*>",
+        "(?i)(csrf|xsrf|token)[_-]?[a-zA-Z0-9]*\\s*[:=]\\s*['\"][a-zA-Z0-9-_/+=]+['\"]"
+      ],
+      "confidence": 0.7
+    }
+  ],
+  "exclusions": {
+    "form_methods": ["GET"],
+    "form_actions": [
+      "(?i)^(https?://)?([a-zA-Z0-9.-]+\\.)?(google\\.com|bing\\.com|facebook\\.com|twitter\\.com|x\\.com)",
+      "(?i)/search",
+      "(?i)/login"
+    ]
+  }
+}

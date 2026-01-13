@@ -1,0 +1,134 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "Exposed Environment File",
+      "patterns": [
+        "(?i)['\"]?\\.env(?:\\.[a-zA-Z0-9]+)?['\"]?",
+        "(?i)['\"]?env\\.php['\"]",
+        "(?i)['\"]?application\\.(properties|yml|yaml)['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.95,
+      "description": "Exposed environment files may contain sensitive information like API keys or database credentials",
+      "context": ["string_literal", "file_name"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php", ".env", ".properties", ".yml", ".yaml"]
+    },
+    {
+      "name": "Exposed Version Control Directory",
+      "patterns": [
+        "(?i)['\"]?\\.git(?:/|\\\\)['\"]?(?:HEAD|config|index)?",
+        "(?i)['\"]?\\.svn(?:/|\\\\)['\"]?(?:wc\\.db|entries)?",
+        "(?i)['\"]?\\.hg(?:/|\\\\)['\"]?",
+        "(?i)['\"]?\\.bzr(?:/|\\\\)['\"]?"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "Exposed version control directories can leak source code and sensitive information",
+      "context": ["string_literal", "file_name"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php"]
+    },
+    {
+      "name": "Exposed Build Configuration",
+      "patterns": [
+        "(?i)['\"]?Dockerfile['\"]?(?:\\.[a-zA-Z0-9]+)?",
+        "(?i)['\"]?docker-compose\\.(yml|yaml)['\"]",
+        "(?i)['\"]?pom\\.xml['\"]",
+        "(?i)['\"]?build\\.(gradle|xml)['\"]",
+        "(?i)['\"]?go\\.(mod|sum)['\"]",
+        "(?i)['\"]?requirements\\.(txt|in)['\"]",
+        "(?i)['\"]?Gemfile(?:\\.lock)?['\"]",
+        "(?i)['\"]?composer\\.(json|lock)['\"]",
+        "(?i)['\"]?package\\.(json|lock\\.json)['\"]",
+        "(?i)['\"]?yarn\\.lock['\"]",
+        "(?i)['\"]?\\.ruby-version['\"]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Exposed build configuration files may reveal dependencies and infrastructure details",
+      "context": ["string_literal", "file_name"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php", ".dockerfile", ".yml", ".yaml", ".xml", ".txt", ".mod", ".sum", ".lock", ".json"]
+    },
+    {
+      "name": "Exposed Credentials File",
+      "patterns": [
+        "(?i)['\"]?\\.npmrc['\"]",
+        "(?i)['\"]?\\.pypirc['\"]",
+        "(?i)['\"]?id_(rsa|dsa|ecdsa|ed25519)(?:\\.pub)?['\"]",
+        "(?i)['\"]?\\.aws(?:/|\\\\)(credentials|config)['\"]",
+        "(?i)['\"]?\\.docker(?:/|\\\\)config\\.json['\"]",
+        "(?i)['\"]?config/secrets\\.(yml|yaml|json)['\"]"
+      ],
+      "severity": "Critical",
+      "confidence": 0.95,
+      "description": "Exposed credentials files can lead to unauthorized access to systems or services",
+      "context": ["string_literal", "file_name"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php", ".npmrc", ".pypirc", ".pub", ".json", ".yml", ".yaml"]
+    },
+    {
+      "name": "Exposed Database Dump",
+      "patterns": [
+        "(?i)['\"]?[^'\"]+\\.(sql|dump|bak|sql\\.gz|sql\\.bz2|sql\\.xz)['\"]?",
+        "(?i)['\"]?backup[_-]?[0-9]*\\.(sql|dump|bak)['\"]?",
+        "(?i)['\"]?db[_-]?[0-9]*\\.(sql|dump|bak)['\"]?"
+      ],
+      "severity": "Critical",
+      "confidence": 0.9,
+      "description": "Exposed database dumps may contain sensitive data like user information or credentials",
+      "context": ["string_literal", "file_name"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php", ".sql", ".dump", ".bak", ".gz", ".bz2", ".xz"]
+    },
+    {
+      "name": "Exposed Framework Configuration",
+      "patterns": [
+        "(?i)['\"]?app\\.(config|settings|yml|yaml|json)['\"]",
+        "(?i)['\"]?web\\.config['\"]",
+        "(?i)['\"]?appsettings\\.json['\"]",
+        "(?i)['\"]?\\.htaccess['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Exposed framework configuration files may reveal sensitive settings or credentials",
+      "context": ["string_literal", "file_name"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php", ".config", ".json", ".yml", ".yaml", ".htaccess"]
+    },
+    {
+      "name": "Reference to Sensitive File in Code",
+      "patterns": [
+        "(open|require|include|require_once|file_get_contents|fs\\.readFile|File\\.open|new\\s*File|os\\.Open|File\\.ReadAllText|Storage::get)\\s*\\(\\s*['\"](?:\\./)?(?:\\.env|\\.git/|\\.svn/|Dockerfile|docker-compose\\.yml|composer\\.lock|package-lock\\.json|yarn\\.lock|\\.npmrc|\\.pypirc|id_rsa|\\.aws/credentials|\\.sql|\\.dump|\\.bak|app\\.config|web\\.config|appsettings\\.json|\\.htaccess)[^'\"]*['\"]\\s*\\)",
+        "dotenv\\.(config|load)\\s*\\(\\s*['\"]?\\.env['\"]?\\s*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Code references to sensitive files may indicate improper handling or exposure",
+      "context": ["call_expression"],
+      "taint_sources": [],
+      "sanitizers": [],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".blade.php"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec|docs|documentation)",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "<!--[\\s\\S]*?-->",
+    "(?i)\\.test\\.(py|js|rb|java|php|go|cs|blade\\.php)",
+    "(?i)\\.spec\\.(py|js|rb|java|php|go|cs|blade\\.php)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)['\"][^'\"]+\\.(jpg|jpeg|png|gif|pdf|doc|docx|txt|csv|md|markdown)['\"]"
+  ]
+}

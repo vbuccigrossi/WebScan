@@ -1,0 +1,126 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "Insecure CORS Configuration",
+      "patterns": [
+        "Access-Control-Allow-Origin:\\s*\\*",
+        "Access-Control-Allow-Origin:\\s*[^\\s]+\\s*Access-Control-Allow-Credentials:\\s*true",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set)\\s*\\(\\s*['\"]Access-Control-Allow-Origin['\"],\\s*['\"](?:\\*|req\\.headers\\.origin)[^'\"]*['\"]\\s*\\)",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set)\\s*\\(\\s*['\"]Access-Control-Allow-Origin['\"],\\s*['\"][^'\"]+['\"]\\s*\\)\\s*.*?(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set)\\s*\\(\\s*['\"]Access-Control-Allow-Credentials['\"],\\s*['\"]true['\"]\\s*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.95,
+      "description": "Permissive CORS settings may allow unauthorized cross-origin requests",
+      "context": ["http_header", "server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "Access-Control-Allow-Origin:\\s*(?:https?://[\\w.-]+\\.[\\w]{2,})"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".htaccess", ".conf"]
+    },
+    {
+      "name": "Insecure Content Security Policy",
+      "patterns": [
+        "Content-Security-Policy:\\s*[^;]*(?:unsafe-inline|unsafe-eval|data:|\\*|http:)[^;]*",
+        "Content-Security-Policy:\\s*[^;]*default-src\\s*\\*[^;]*",
+        "Content-Security-Policy:\\s*[^;]*script-src\\s*\\*[^;]*",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set)\\s*\\(\\s*['\"]Content-Security-Policy['\"],\\s*['\"][^'\"]*(?:unsafe-inline|unsafe-eval|data:|\\*|http:)[^'\"]*['\"]\\s*\\)"
+      ],
+      "severity": "Medium",
+      "confidence": 0.9,
+      "description": "Weak CSP settings may allow XSS or other script injection attacks",
+      "context": ["http_header", "server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "Content-Security-Policy:\\s*[^;]*default-src\\s*'self'[^;]*",
+        "Content-Security-Policy:\\s*[^;]*script-src\\s*'self'[^;]*"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".htaccess", ".conf"]
+    },
+    {
+      "name": "Missing Security Headers",
+      "patterns": [
+        "^(?!.*X-Frame-Options).*",
+        "^(?!.*X-Content-Type-Options).*",
+        "^(?!.*Strict-Transport-Security).*",
+        "^(?!.*X-XSS-Protection).*",
+        "^(?!.*Referrer-Policy).*",
+        "^(?!.*Permissions-Policy).*",
+        "Set-Cookie:\\s*[^;]*;(?![^;]*SameSite=(Strict|Lax))"
+      ],
+      "severity": "Medium",
+      "confidence": 0.85,
+      "description": "Missing security headers may expose the application to clickjacking, MIME sniffing, or other attacks",
+      "context": ["http_header"],
+      "taint_sources": [],
+      "sanitizers": [
+        "X-Frame-Options:\\s*DENY",
+        "X-Frame-Options:\\s*SAMEORIGIN",
+        "X-Content-Type-Options:\\s*nosniff",
+        "Strict-Transport-Security:\\s*max-age=\\d+",
+        "X-XSS-Protection:\\s*1; mode=block",
+        "Referrer-Policy:\\s*no-referrer",
+        "Permissions-Policy:\\s*[^;]*",
+        "Set-Cookie:\\s*[^;]*; SameSite=(Strict|Lax)"
+      ],
+      "file_extensions": []
+    },
+    {
+      "name": "Insecure Header Settings in Code",
+      "patterns": [
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set)\\s*\\(\\s*['\"]X-Frame-Options['\"],\\s*['\"]ALLOW-FROM[^'\"]*['\"]\\s*\\)",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set)\\s*\\(\\s*['\"]X-XSS-Protection['\"],\\s*['\"]0['\"]\\s*\\)",
+        "(?:response\\.headers|res\\.set|header|Response\\.Headers\\.Add|http\\.Header\\.Set)\\s*\\(\\s*['\"]Set-Cookie['\"],\\s*['\"][^'\"]*;(?![^'\"]*SameSite=(Strict|Lax))[^'\"]*['\"]\\s*\\)"
+      ],
+      "severity": "Medium",
+      "confidence": 0.9,
+      "description": "Insecure header settings in server-side code may weaken security protections",
+      "context": ["server_side"],
+      "taint_sources": [],
+      "sanitizers": [
+        "X-Frame-Options:\\s*DENY",
+        "X-Frame-Options:\\s*SAMEORIGIN",
+        "X-XSS-Protection:\\s*1; mode=block",
+        "Set-Cookie:\\s*[^;]*; SameSite=(Strict|Lax)"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".config", ".htaccess", ".conf"]
+    },
+    {
+      "name": "Framework-Specific Misconfiguration",
+      "patterns": [
+        "CORS\\s*=\\s*\\{[^}]*origin:\\s*['\"]?\\*['\"]?[^}]*\\}",
+        "MIDDLEWARE\\s*=\\s*\\[[^\\]]*'cors'[^\\]]*\\].*origin\\s*=\\s*['\"]?\\*['\"]?",
+        "protect_from_forgery\\s*with:\\s*:null_session",
+        "app\\.use\\(cors\\(\\{[^}]*origin:\\s*['\"]?\\*['\"]?[^}]*\\}\\)",
+        "security\\.hsts\\s*=\\s*false",
+        "SECURE_HSTS_SECONDS\\s*=\\s*0",
+        "X_FRAME_OPTIONS\\s*=\\s*['\"]ALLOW-FROM[^'\"]*['\"]" 
+      ],
+      "severity": "High",
+      "confidence": 0.9,
+      "description": "Framework-specific misconfigurations may expose the application to security risks",
+      "context": ["server_side", "config_file"],
+      "taint_sources": [],
+      "sanitizers": [
+        "CORS\\s*=\\s*\\{[^}]*origin:\\s*['\"]?https?://[\\w.-]+\\.[\\w]{2,}[^}]*\\}",
+        "SECURE_HSTS_SECONDS\\s*=\\s*\\d+",
+        "X_FRAME_OPTIONS\\s*=\\s*['\"]DENY['\"]"
+      ],
+      "file_extensions": [".py", ".js", ".rb", ".java", ".php", ".go", ".cs", ".properties", ".yml", ".yaml", ".config"]
+    }
+  ],
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec|docs|documentation)",
+    "<!--[\\s\\S]*?-->",
+    "//[^\\n]*",
+    "#[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "(?i)\\.test\\.(py|js|rb|java|php|go|cs|config|htaccess|conf)",
+    "(?i)\\.spec\\.(py|js|rb|java|php|go|cs|config|htaccess|conf)",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)vendor",
+    "(?i)localhost",
+    "(?i)127\\.0\\.0\\.1"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "scanner_settings": {
+    "output_directory": "cloned_site",
+    "max_pages": 1000,
+    "max_crawl_depth": 10,
+    "rate_limit_seconds": 0.5,
+    "request_timeout": 10,
+    "file_permissions": "0640"
+  },
+  "file_types_to_scan": [
+    "*.html",
+    "*.js",
+    "*.css",
+    "*.php",
+    "*.py",
+    "*.rb",
+    "*.java",
+    "*.cs",
+    "*.go",
+    "*.json",
+    "*.yml",
+    "*.yaml",
+    "*.config"
+  ],
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+}

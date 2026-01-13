@@ -1,0 +1,457 @@
+{
+  "vulnerabilities": [
+    {
+      "name": "Dangerous Function",
+      "patterns": [
+        "\\beval\\s*\\(",
+        "\\bsetTimeout\\s*\\(",
+        "\\bsetInterval\\s*\\(",
+        "\\bFunction\\s*\\(",
+        "\\bexecScript\\s*\\(",
+        "\\bsetImmediate\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Use of dangerous functions can allow arbitrary code execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "document\\.referrer",
+        "location\\.",
+        "URLSearchParams"
+      ]
+    },
+    {
+      "name": "DOM XSS Sink",
+      "patterns": [
+        "document\\.write\\s*\\(",
+        "document\\.writeln\\s*\\(",
+        "innerHTML\\s*=",
+        "outerHTML\\s*=",
+        "location\\.href\\s*=",
+        "window\\.location\\s*=",
+        "document\\.location\\s*=",
+        "document\\.body\\.innerHTML\\s*=",
+        "element\\.setAttribute\\s*\\(\\s*['\"](href|src|data|action)['\"]",
+        "document\\.createElement\\s*\\(\\s*['\"]script['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Writing to DOM sinks can enable Cross-Site Scripting (XSS)",
+      "context": ["assignment", "call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "document\\.referrer",
+        "location\\.",
+        "URLSearchParams",
+        "window\\.postMessage",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Insecure Deserialization",
+      "patterns": [
+        "JSON\\.parse\\s*\\(",
+        "Function\\.prototype\\.constructor\\s*\\("
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "Parsing untrusted data can lead to code execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "fetch\\s*\\(",
+        "XMLHttpRequest",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Prototype Pollution",
+      "patterns": [
+        "__proto__\\s*\\[",
+        "Object\\.prototype\\s*\\."
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Prototype pollution can allow arbitrary property manipulation",
+      "context": ["assignment", "member_expression"]
+    },
+    {
+      "name": "Insecure Cookie Handling",
+      "patterns": [
+        "document\\.cookie\\s*="
+      ],
+      "severity": "Medium",
+      "confidence": 0.75,
+      "description": "Setting cookies without HttpOnly or Secure flags can expose them to XSS",
+      "context": ["assignment"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.referrer",
+        "URLSearchParams"
+      ]
+    },
+    {
+      "name": "Unsafe Redirect",
+      "patterns": [
+        "window\\.open\\s*\\(",
+        "location\\.assign\\s*\\(",
+        "location\\.replace\\s*\\("
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "Redirects with user-controlled URLs can lead to phishing or XSS",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.referrer",
+        "URLSearchParams",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Client-Side Storage Misuse",
+      "patterns": [
+        "localStorage\\.setItem\\s*\\(",
+        "sessionStorage\\.setItem\\s*\\("
+      ],
+      "severity": "Medium",
+      "confidence": 0.65,
+      "description": "Storing sensitive data in client-side storage can expose it to XSS",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "document\\.cookie",
+        "window\\.location",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Insecure WebSocket",
+      "patterns": [
+        "new\\s+WebSocket\\s*\\("
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "WebSocket connections without proper validation can expose data",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "URLSearchParams"
+      ]
+    },
+    {
+      "name": "Insecure PostMessage",
+      "patterns": [
+        "window\\.postMessage\\s*\\(",
+        "parent\\.postMessage\\s*\\("
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "PostMessage without origin validation can leak data",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "document\\.cookie",
+        "localStorage",
+        "sessionStorage"
+      ]
+    },
+    {
+      "name": "Inline Script",
+      "patterns": [
+        "<script[^>]*>[\\s\\S]*?</script>",
+        "on[a-zA-Z]+\\s*=\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.75,
+      "description": "Inline scripts or event handlers can enable XSS",
+      "context": ["html"]
+    },
+    {
+      "name": "React Dangerous HTML",
+      "patterns": [
+        "dangerouslySetInnerHTML\\s*=\\s*{"
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "React's dangerouslySetInnerHTML can enable XSS if not sanitized",
+      "context": ["jsx"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "fetch\\s*\\(",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Angular SCE Bypass",
+      "patterns": [
+        "\\$sce\\.trustAs\\s*\\(",
+        "\\$sce\\.trustAsHtml\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Bypassing Angular's Strict Contextual Escaping can enable XSS",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "fetch\\s*\\("
+      ]
+    },
+    {
+      "name": "Vue V-HTML",
+      "patterns": [
+        "v-html\\s*=\\s*['\"][^'\"]+['\"]"
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Vue's v-html directive can enable XSS if not sanitized",
+      "context": ["html"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "fetch\\s*\\("
+      ]
+    },
+    {
+      "name": "Dynamic Import",
+      "patterns": [
+        "\\bimport\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Dynamic import fed by user input can execute arbitrary modules",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "URLSearchParams",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Weak Randomness",
+      "patterns": [
+        "\\bMath\\.random\\s*\\("
+      ],
+      "severity": "Low",
+      "confidence": 0.6,
+      "description": "Math.random() is not cryptographically secure; consider crypto.getRandomValues()",
+      "context": ["call_expression"]
+    },
+    {
+      "name": "Weak Crypto Algorithm",
+      "patterns": [
+        "\\b(CryptoJS|crypto)\\.MD5\\s*\\(",
+        "\\b(CryptoJS|crypto)\\.SHA1\\s*\\(",
+        "\\b(CryptoJS|crypto)\\.RIPEMD160\\s*\\(",
+        "\\b(CryptoJS|crypto)\\.DES\\s*\\("
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "MD5/SHA-1/DES are considered weak and should be avoided",
+      "context": ["call_expression"]
+    },
+    {
+      "name": "Mixed Content Request",
+      "patterns": [
+        "fetch\\s*\\(\\s*['\"]http:\\/\\/",
+        "axios\\.(get|post|put|delete)\\s*\\(\\s*['\"]http:\\/\\/",
+        "<script[^>]+src=['\"]http:\\/\\/",
+        "<img[^>]+src=['\"]http:\\/\\/"
+      ],
+      "severity": "Medium",
+      "confidence": 0.65,
+      "description": "Loading insecure (HTTP) resources from an HTTPS page breaks transport security",
+      "context": ["call_expression", "html"]
+    },
+    {
+      "name": "Hard-Coded Secret",
+      "patterns": [
+        "['\"][A-Za-z0-9_\\-]{32,}['\"]\\s*[,)]",        
+        "['\"]AKIA[0-9A-Z]{16}['\"]",                    
+        "['\"](?:EAAC|EAAE|EAAI)[0-9A-Za-z]{20,}['\"]" 
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Long opaque literals often indicate embedded API keys or secrets",
+      "context": ["literal"]
+    },
+    {
+      "name": "Command Injection (Node)",
+      "patterns": [
+        "child_process\\.(exec|execSync|spawn|spawnSync)\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Passing user data to child_process APIs can lead to OS-level command injection",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.body",
+        "req\\.query",
+        "process\\.env"
+      ]
+    },
+    {
+      "name": "Path Traversal (Node)",
+      "patterns": [
+        "fs\\.(readFile|writeFile|open|readdir|mkdir)\\s*\\([^,]*['\"`]\\.\\.\\/['\"`]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "Unvalidated relative paths allow directory traversal and file disclosure",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "req\\.body",
+        "req\\.params",
+        "req\\.query"
+      ]
+    },
+    {
+      "name": "Insecure CORS Wildcard",
+      "patterns": [
+        "Access-Control-Allow-Origin\\s*:\\s*\\*",
+        "res\\.setHeader\\s*\\(\\s*['\"]Access-Control-Allow-Origin['\"],\\s*['\"]\\*['\"]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.75,
+      "description": "Wildcard CORS can leak sensitive data cross-origin if cookies are in play",
+      "context": ["header", "call_expression"]
+    },
+    {
+      "name": "JWT ‘none’ Algorithm",
+      "patterns": [
+        "jwt\\.sign\\s*\\(.*algorithm\\s*:\\s*['\"]?none['\"]?",
+        "jwt\\.verify\\s*\\(\\s*[^,]+,[^,]+null"
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Using ‘none’ or null secrets when signing/verifying JWTs disables integrity checks",
+      "context": ["call_expression"]
+    },
+    {
+      "name": "jQuery HTML Sink",
+      "patterns": [
+        "\\$\\([^)]*\\)\\.html\\s*\\(",
+        "\\$\\([^)]*\\)\\.append\\s*\\(",
+        "\\$\\([^)]*\\)\\.prepend\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "jQuery DOM manipulation APIs can trigger XSS if fed unsanitized data",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Dynamic Script Loading",
+      "patterns": [
+        "document\\.createElement\\s*\\(\\s*['\"]script['\"]\\s*\\)[^;]*\\.src\\s*=",
+        "document\\.createElement\\s*\\(\\s*['\"]script['\"]\\s*\\)[^;]*\\.textContent\\s*="
+      ],
+      "severity": "High",
+      "confidence": 0.85,
+      "description": "Dynamically loading scripts with user-controlled sources or content can lead to XSS",
+      "context": ["assignment"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "document\\.referrer",
+        "URLSearchParams",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Unsafe Regular Expression (ReDoS)",
+      "patterns": [
+        "\\(\\s*[a-zA-Z]+\\+\\s*\\)\\+",
+        "\\(\\s*[a-zA-Z]+\\*\\s*\\)\\*",
+        "[a-zA-Z]+\\{[0-9]+,\\}\\s*[a-zA-Z]+\\{[0-9]+,\\}"
+      ],
+      "severity": "Medium",
+      "confidence": 0.7,
+      "description": "Catastrophic regular expressions can cause Denial of Service (ReDoS) with malicious input",
+      "context": ["regex"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "fetch\\s*\\(",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Insecure Event Listener",
+      "patterns": [
+        "addEventListener\\s*\\(\\s*['\"][a-zA-Z]+['\"],\\s*[^)]*\\)"
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Event listeners with user-controlled handlers can enable XSS or code execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "document\\.cookie",
+        "URLSearchParams",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Sensitive Data in URL Parameters",
+      "patterns": [
+        "location\\.search\\s*=\\s*",
+        "URLSearchParams\\s*\\.set\\s*\\(",
+        "location\\.href\\s*=\\s*[^;]*\\?.*[&=]"
+      ],
+      "severity": "Medium",
+      "confidence": 0.75,
+      "description": "Exposing sensitive data in URL parameters can leak to referrers or logs",
+      "context": ["assignment", "call_expression"],
+      "taint_sources": [
+        "document\\.cookie",
+        "localStorage",
+        "sessionStorage",
+        "event\\.data"
+      ]
+    },
+    {
+      "name": "Insecure Worker/ServiceWorker",
+      "patterns": [
+        "new\\s+Worker\\s*\\(",
+        "navigator\\.serviceWorker\\.register\\s*\\("
+      ],
+      "severity": "High",
+      "confidence": 0.8,
+      "description": "Workers or ServiceWorkers with user-controlled scripts can enable persistent code execution",
+      "context": ["call_expression"],
+      "taint_sources": [
+        "window\\.location",
+        "URLSearchParams",
+        "event\\.data"
+      ]
+    }
+  ],
+
+  "exclusions": [
+    "(?i)(example|test|dummy|fake|spec)",
+    "//[^\\n]*",
+    "/\\*[\\s\\S]*?\\*/",
+    "<!--[\\s\\S]*?-->",
+    "(?i)(react|angular|vue|jquery|lodash|underscore)\\.min\\.js",
+    "(?i)\\.min\\.js",
+    "(?i)\\.test\\.js",
+    "(?i)\\.spec\\.js",
+    "(?i)__tests__",
+    "(?i)node_modules",
+    "(?i)innerHTML\\s*=\\s*['\"]['\"]",     
+    "(?i)JSON\\.parse\\s*\\(\\s*['\"][^{}\\[\\]]+['\"]\\s*\\)", 
+    "(?i)CryptoJS\\.SHA256",                    
+    "(?i)crypto\\.createHash\\s*\\(\\s*['\"]sha256['\"]\\s*\\)"
+  ]
+}
+
